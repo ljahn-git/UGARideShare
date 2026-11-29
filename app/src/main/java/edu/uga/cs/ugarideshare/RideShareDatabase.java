@@ -15,7 +15,7 @@ import javax.crypto.spec.PBEKeySpec;
 public class RideShareDatabase extends SQLiteOpenHelper {
 
     public static final String DATABASE_NAME = "uga_rideshare.db";
-    public static final int DATABASE_VERSION = 1;
+    public static final int DATABASE_VERSION = 2;
     private static final int PASSWORD_HASH_ITERATIONS = 120_000;
     private static final int PASSWORD_SALT_BYTES = 16;
     private static final int PASSWORD_HASH_BITS = 256;
@@ -33,12 +33,15 @@ public class RideShareDatabase extends SQLiteOpenHelper {
     public static final String TYPE = "type";
     public static final String PICKUP_LOCATION = "pickup_location";
     public static final String DROPOFF_LOCATION = "dropoff_location";
+    public static final String RIDE_DATE = "ride_date";
+    public static final String RIDE_TIME = "ride_time";
     public static final String STATUS = "status";
     public static final String USER_ACCEPTED = "user_accepted";
 
     private static final String RIDE_TYPE_OFFER = "offer";
     private static final String RIDE_TYPE_REQUEST = "request";
     private static final String RIDE_STATUS_OPEN = "open";
+    private static final String RIDE_STATUS_ACCEPTED = "accepted";
 
     private static final String CREATE_USERS_TABLE =
             "CREATE TABLE " + USERS_TABLE + " (" +
@@ -55,6 +58,8 @@ public class RideShareDatabase extends SQLiteOpenHelper {
                     TYPE + " TEXT NOT NULL CHECK(" + TYPE + " IN ('offer', 'request')), " +
                     PICKUP_LOCATION + " TEXT NOT NULL CHECK(length(trim(" + PICKUP_LOCATION + ")) > 0), " +
                     DROPOFF_LOCATION + " TEXT NOT NULL CHECK(length(trim(" + DROPOFF_LOCATION + ")) > 0), " +
+                    RIDE_DATE + " TEXT NOT NULL CHECK(length(trim(" + RIDE_DATE + ")) > 0), " +
+                    RIDE_TIME + " TEXT NOT NULL CHECK(length(trim(" + RIDE_TIME + ")) > 0), " +
                     STATUS + " TEXT NOT NULL DEFAULT 'open' CHECK(" + STATUS + " IN ('accepted', 'open')), " +
                     USER_ACCEPTED + " INTEGER REFERENCES " + USERS_TABLE + "(" + USER_ID + "), " +
                     "CHECK((" + STATUS + " = 'open' AND " + USER_ACCEPTED + " IS NULL) OR " +
@@ -83,15 +88,111 @@ public class RideShareDatabase extends SQLiteOpenHelper {
         return getWritableDatabase().insertOrThrow(USERS_TABLE, null, values);
     }
 
+    public long postRideOffer(long userPosted, String pickupLocation, String dropoffLocation,
+                              String rideDate, String rideTime) {
+        return insertRide(userPosted, RIDE_TYPE_OFFER, pickupLocation, dropoffLocation,
+                rideDate, rideTime);
+    }
+
     public long postRideOffer(long userPosted, String pickupLocation, String dropoffLocation) {
-        return insertRide(userPosted, RIDE_TYPE_OFFER, pickupLocation, dropoffLocation);
+        return postRideOffer(userPosted, pickupLocation, dropoffLocation, "Not specified", "Not specified");
+    }
+
+    public long postRideRequest(long userPosted, String pickupLocation, String dropoffLocation,
+                                String rideDate, String rideTime) {
+        return insertRide(userPosted, RIDE_TYPE_REQUEST, pickupLocation, dropoffLocation,
+                rideDate, rideTime);
     }
 
     public long postRideRequest(long userPosted, String pickupLocation, String dropoffLocation) {
-        return insertRide(userPosted, RIDE_TYPE_REQUEST, pickupLocation, dropoffLocation);
+        return postRideRequest(userPosted, pickupLocation, dropoffLocation, "Not specified", "Not specified");
     }
 
-    private long insertRide(long userPosted, String type, String pickupLocation, String dropoffLocation) {
+    public int updateRideOffer(long rideId, long userPosted, String pickupLocation,
+                               String dropoffLocation, String rideDate, String rideTime) {
+        return updateUnacceptedRide(rideId, userPosted, RIDE_TYPE_OFFER,
+                pickupLocation, dropoffLocation, rideDate, rideTime);
+    }
+
+    public int updateRideRequest(long rideId, long userPosted, String pickupLocation,
+                                 String dropoffLocation, String rideDate, String rideTime) {
+        return updateUnacceptedRide(rideId, userPosted, RIDE_TYPE_REQUEST,
+                pickupLocation, dropoffLocation, rideDate, rideTime);
+    }
+
+    public int deleteRideOffer(long rideId, long userPosted) {
+        return deleteUnacceptedRide(rideId, userPosted, RIDE_TYPE_OFFER);
+    }
+
+    public int deleteRideRequest(long rideId, long userPosted) {
+        return deleteUnacceptedRide(rideId, userPosted, RIDE_TYPE_REQUEST);
+    }
+
+    public int acceptRideOffer(long rideId, long userAccepted) {
+        return acceptRide(rideId, userAccepted, RIDE_TYPE_OFFER);
+    }
+
+    public int acceptRideRequest(long rideId, long userAccepted) {
+        return acceptRide(rideId, userAccepted, RIDE_TYPE_REQUEST);
+    }
+
+    private int acceptRide(long rideId, long userAccepted, String type) {
+        if (rideId <= 0) {
+            throw new IllegalArgumentException("Ride ID must be positive");
+        }
+        if (userAccepted <= 0) {
+            throw new IllegalArgumentException("Accepting user ID must be positive");
+        }
+
+        ContentValues values = new ContentValues();
+        values.put(STATUS, RIDE_STATUS_ACCEPTED);
+        values.put(USER_ACCEPTED, userAccepted);
+
+        return getWritableDatabase().update(
+                RIDES_TABLE,
+                values,
+                RIDE_ID + " = ? AND " +
+                        TYPE + " = ? AND " +
+                        STATUS + " = ? AND " +
+                        USER_ACCEPTED + " IS NULL AND " +
+                        USER_POSTED + " != ?",
+                new String[]{
+                        String.valueOf(rideId),
+                        type,
+                        RIDE_STATUS_OPEN,
+                        String.valueOf(userAccepted)
+                });
+    }
+
+    private int deleteUnacceptedRide(long rideId, long userPosted, String type) {
+        if (rideId <= 0) {
+            throw new IllegalArgumentException("Ride ID must be positive");
+        }
+        if (userPosted <= 0) {
+            throw new IllegalArgumentException("Posting user ID must be positive");
+        }
+
+        return getWritableDatabase().delete(
+                RIDES_TABLE,
+                RIDE_ID + " = ? AND " +
+                        USER_POSTED + " = ? AND " +
+                        TYPE + " = ? AND " +
+                        STATUS + " = ? AND " +
+                        USER_ACCEPTED + " IS NULL",
+                new String[]{
+                        String.valueOf(rideId),
+                        String.valueOf(userPosted),
+                        type,
+                        RIDE_STATUS_OPEN
+                });
+    }
+
+    private int updateUnacceptedRide(long rideId, long userPosted, String type,
+                                     String pickupLocation, String dropoffLocation,
+                                     String rideDate, String rideTime) {
+        if (rideId <= 0) {
+            throw new IllegalArgumentException("Ride ID must be positive");
+        }
         if (userPosted <= 0) {
             throw new IllegalArgumentException("Posting user ID must be positive");
         }
@@ -101,12 +202,60 @@ public class RideShareDatabase extends SQLiteOpenHelper {
         if (dropoffLocation == null || dropoffLocation.trim().isEmpty()) {
             throw new IllegalArgumentException("Dropoff location must not be empty");
         }
+        if (rideDate == null || rideDate.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ride date must not be empty");
+        }
+        if (rideTime == null || rideTime.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ride time must not be empty");
+        }
+
+        ContentValues values = new ContentValues();
+        values.put(PICKUP_LOCATION, pickupLocation.trim());
+        values.put(DROPOFF_LOCATION, dropoffLocation.trim());
+        values.put(RIDE_DATE, rideDate.trim());
+        values.put(RIDE_TIME, rideTime.trim());
+
+        return getWritableDatabase().update(
+                RIDES_TABLE,
+                values,
+                RIDE_ID + " = ? AND " +
+                        USER_POSTED + " = ? AND " +
+                        TYPE + " = ? AND " +
+                        STATUS + " = ? AND " +
+                        USER_ACCEPTED + " IS NULL",
+                new String[]{
+                        String.valueOf(rideId),
+                        String.valueOf(userPosted),
+                        type,
+                        RIDE_STATUS_OPEN
+                });
+    }
+
+    private long insertRide(long userPosted, String type, String pickupLocation,
+                            String dropoffLocation, String rideDate, String rideTime) {
+        if (userPosted <= 0) {
+            throw new IllegalArgumentException("Posting user ID must be positive");
+        }
+        if (pickupLocation == null || pickupLocation.trim().isEmpty()) {
+            throw new IllegalArgumentException("Pickup location must not be empty");
+        }
+        if (dropoffLocation == null || dropoffLocation.trim().isEmpty()) {
+            throw new IllegalArgumentException("Dropoff location must not be empty");
+        }
+        if (rideDate == null || rideDate.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ride date must not be empty");
+        }
+        if (rideTime == null || rideTime.trim().isEmpty()) {
+            throw new IllegalArgumentException("Ride time must not be empty");
+        }
 
         ContentValues values = new ContentValues();
         values.put(USER_POSTED, userPosted);
         values.put(TYPE, type);
         values.put(PICKUP_LOCATION, pickupLocation.trim());
         values.put(DROPOFF_LOCATION, dropoffLocation.trim());
+        values.put(RIDE_DATE, rideDate.trim());
+        values.put(RIDE_TIME, rideTime.trim());
         values.put(STATUS, RIDE_STATUS_OPEN);
         values.putNull(USER_ACCEPTED);
         return getWritableDatabase().insertOrThrow(RIDES_TABLE, null, values);
@@ -145,7 +294,13 @@ public class RideShareDatabase extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase database, int oldVersion, int newVersion) {
-        throw new IllegalStateException(
-                "No database migration is defined from version " + oldVersion + " to " + newVersion);
+        if (oldVersion < 2) {
+            database.execSQL("ALTER TABLE " + RIDES_TABLE +
+                    " ADD COLUMN " + RIDE_DATE +
+                    " TEXT NOT NULL DEFAULT ''");
+            database.execSQL("ALTER TABLE " + RIDES_TABLE +
+                    " ADD COLUMN " + RIDE_TIME +
+                    " TEXT NOT NULL DEFAULT ''");
+        }
     }
 }
