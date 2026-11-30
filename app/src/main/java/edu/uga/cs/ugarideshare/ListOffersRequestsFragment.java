@@ -111,10 +111,10 @@ public class ListOffersRequestsFragment extends Fragment {
 
 
     public void saveNewRideOffer(String startingPoint, String endingPoint, String date) {
-
+        //TODO: implement save ride offers to database
     }
 
     public void saveNewRideRequest(String startingPoint, String endingPoint, String date) {
-
+        //TODO: implement save ride requests to database
     }
 }

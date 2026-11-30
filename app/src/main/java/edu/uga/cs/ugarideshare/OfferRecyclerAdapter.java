@@ -3,6 +3,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -27,12 +28,16 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         public TextView value1;
         public TextView value2;
         public TextView value3;
+        public Button editButton;
+        public Button deleteButton;
 
         public OfferHolder(View itemView) {
             super(itemView);
             value1 = itemView.findViewById(R.id.offerValue1);
             value2 = itemView.findViewById(R.id.offerValue2);
             value3 = itemView.findViewById(R.id.offerValue3);
+            editButton = itemView.findViewById(R.id.editOfferButton);
+            deleteButton = itemView.findViewById(R.id.deleteOfferButton);
         }
     }
 
@@ -82,6 +87,20 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         holder.value1.setText("Offer test 1");
         holder.value2.setText("Offer test 2");
         holder.value3.setText("Offer test 3");
+
+        holder.editButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //TODO: call edit dialogue fragment(s?)
+            }
+        });
+
+        holder.deleteButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //TODO: call edit dialogue fragment(s?)
+            }
+        });
 
     }
 

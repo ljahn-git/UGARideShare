@@ -3,6 +3,7 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -22,16 +23,20 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
 
 
     public static class RequestHolder extends RecyclerView.ViewHolder {
-        //Requires enough variables for both card types
         public TextView value1;
         public TextView value2;
         public TextView value3;
+
+        public Button editButton;
+        public Button deleteButton;
 
         public RequestHolder(View itemView) {
             super(itemView);
             value1 = itemView.findViewById(R.id.requestValue1);
             value2 = itemView.findViewById(R.id.requestValue2);
             value3 = itemView.findViewById(R.id.requestValue3);
+            editButton = itemView.findViewById(R.id.editRequestButton);
+            deleteButton = itemView.findViewById(R.id.deleteRequestButton);
 
         }
     }
@@ -81,6 +86,24 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
         holder.value1.setText("Request test 1");
         holder.value2.setText("Request test 2");
         holder.value3.setText("Request test 3");
+
+        //TODO: perform check if logged in user is the owner of a request. Toggle visibility
+        //attribute of horizontal linear layout containing edit and delete buttons accordingly.
+
+        holder.editButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //TODO: call edit dialogue fragment(s?)
+            }
+        });
+
+        holder.deleteButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //TODO: call edit dialogue fragment(s?)
+            }
+        });
+
     }
 
     @Override
