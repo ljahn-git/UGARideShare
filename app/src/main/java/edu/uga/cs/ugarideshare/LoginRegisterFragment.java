@@ -105,7 +105,9 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
     }
 
     @Override
-    public void register(String username, String password) {
+    public void register(String username, String email, String password) {
         //TODO: Implement database/page navigation features here
+
+
     }
 }

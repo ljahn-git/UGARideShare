@@ -59,4 +59,8 @@ public class AddOfferDialogFragment extends DialogFragment {
             dismiss();
         }
     }
+
+    public void setHostFragment(ListOffersRequestsFragment hostFragment) {
+        this.hostFragment = hostFragment;
+    }
 }

@@ -13,6 +13,8 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import com.google.android.material.floatingactionbutton.FloatingActionButton;
+
 /**
  * A simple {@link Fragment} subclass.
  * Use the {@link ListOffersRequestsFragment#newInstance} factory method to
@@ -27,6 +29,7 @@ public class ListOffersRequestsFragment extends Fragment {
 
     // TODO: Rename and change types of parameters
 
+    private FloatingActionButton addButton;
     private RecyclerView recyclerView;
     private OfferRecyclerAdapter offerRecyclerAdapter;
     private RequestRecyclerAdapter requestRecyclerAdapter;
@@ -74,6 +77,23 @@ public class ListOffersRequestsFragment extends Fragment {
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
+        addButton = view.findViewById(R.id.floatingActionButton);
+
+        addButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (offers == 0) {
+                    AddRequestDialogFragment newFragment = new AddRequestDialogFragment();
+                    newFragment.setHostFragment(ListOffersRequestsFragment.this);
+                    newFragment.show(getParentFragmentManager(), null);
+                } else {
+                    AddOfferDialogFragment newFragment = new AddOfferDialogFragment();
+                    newFragment.setHostFragment(ListOffersRequestsFragment.this);
+                    newFragment.show(getParentFragmentManager(), null);
+                }
+            }
+        });
+
         recyclerView = view.findViewById(R.id.recyclerView);
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getActivity());
         recyclerView.setLayoutManager(layoutManager);
@@ -89,7 +109,12 @@ public class ListOffersRequestsFragment extends Fragment {
         }
     }
 
+
     public void saveNewRideOffer(String startingPoint, String endingPoint, String date) {
+
+    }
+
+    public void saveNewRideRequest(String startingPoint, String endingPoint, String date) {
 
     }
 }
