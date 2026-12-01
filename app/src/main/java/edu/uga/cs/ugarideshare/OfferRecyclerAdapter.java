@@ -16,9 +16,16 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
     private final Context context;
     private final List<RideShareData.Offer> offerList;
 
-    public OfferRecyclerAdapter(Context context, List<RideShareData.Offer> offerList) {
+    private final OnEditClickListener listener;
+
+
+    public interface OnEditClickListener {
+        void onEditClick(String start, String end, String date, String time);
+    }
+    public OfferRecyclerAdapter(Context context, List<RideShareData.Offer> offerList, OnEditClickListener listener) {
         this.context = context;
         this.offerList= offerList;
+        this.listener = listener;
     }
 
 
@@ -28,6 +35,7 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         public TextView value1;
         public TextView value2;
         public TextView value3;
+        public TextView value4;
         public Button editButton;
         public Button deleteButton;
         public Button acceptButton;
@@ -37,6 +45,7 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
             value1 = itemView.findViewById(R.id.offerValue1);
             value2 = itemView.findViewById(R.id.offerValue2);
             value3 = itemView.findViewById(R.id.offerValue3);
+            value4 = itemView.findViewById(R.id.offerValue4);
             editButton = itemView.findViewById(R.id.editOfferButton);
             deleteButton = itemView.findViewById(R.id.deleteOfferButton);
             acceptButton = itemView.findViewById(R.id.offerAcceptButton);
@@ -89,11 +98,20 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         holder.value1.setText("Offer test 1");
         holder.value2.setText("Offer test 2");
         holder.value3.setText("Offer test 3");
+        holder.value4.setText("Offer test 4");
 
         holder.editButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 //TODO: call edit dialogue fragment(s?)
+
+                if (listener != null) {
+                    listener.onEditClick(holder.value1.getText().toString(), holder.value2.getText().toString(), holder.value3.getText().toString(), holder.value4.getText().toString());
+                }
+
+//                EditDialogFragment newFragment = new EditDialogFragment();
+//                newFragment.setHostFragment(ListOffersRequestsFragment.this);
+//                newFragment.show(getParentFragmentManager(), null);
             }
         });
 

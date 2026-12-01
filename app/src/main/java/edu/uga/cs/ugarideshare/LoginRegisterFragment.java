@@ -78,7 +78,6 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
         loginButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //TODO: Add login functionality
                 LoginDialogFragment newFragment = new LoginDialogFragment();
                 newFragment.setHostFragment(LoginRegisterFragment.this);
                 newFragment.show(getParentFragmentManager(), null);

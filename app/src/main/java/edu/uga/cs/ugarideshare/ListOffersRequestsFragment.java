@@ -101,10 +101,22 @@ public class ListOffersRequestsFragment extends Fragment {
         //TODO: retrieve data based on value of offers and pass data (along with offers) to CardRecyclerAdapter object
 
         if (offers == 0) {
-            requestRecyclerAdapter = new RequestRecyclerAdapter(requireContext(), requestList);
+            requestRecyclerAdapter = new RequestRecyclerAdapter(requireContext(), requestList, new RequestRecyclerAdapter.OnEditClickListener() {
+                @Override
+                public void onEditClick(String start, String end, String date, String time) {
+                    EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
+                    dialog.show(getChildFragmentManager(), "EditRideDialog");
+                }
+            });
             recyclerView.setAdapter(requestRecyclerAdapter);
         } else {
-            offerRecyclerAdapter = new OfferRecyclerAdapter(requireContext(), offerList);
+            offerRecyclerAdapter = new OfferRecyclerAdapter(requireContext(), offerList, new OfferRecyclerAdapter.OnEditClickListener() {
+                @Override
+                public void onEditClick(String start, String end, String date, String time) {
+                    EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
+                    dialog.show(getChildFragmentManager(), "EditRideDialog");
+                }
+            });
             recyclerView.setAdapter(offerRecyclerAdapter);
         }
     }

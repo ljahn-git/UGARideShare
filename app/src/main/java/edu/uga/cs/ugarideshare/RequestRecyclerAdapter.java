@@ -15,10 +15,16 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
 {
     private final Context context;
     private final List<RideShareData.Request> requestList;
+    private final RequestRecyclerAdapter.OnEditClickListener listener;
 
-    public RequestRecyclerAdapter(Context context, List<RideShareData.Request> rideList) {
+    public interface OnEditClickListener {
+        void onEditClick(String start, String end, String date, String time);
+    }
+
+    public RequestRecyclerAdapter(Context context, List<RideShareData.Request> rideList, RequestRecyclerAdapter.OnEditClickListener listener) {
         this.context = context;
         this.requestList= rideList;
+        this.listener = listener;
     }
 
 
@@ -26,6 +32,7 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
         public TextView value1;
         public TextView value2;
         public TextView value3;
+        public TextView value4;
 
         public Button editButton;
         public Button deleteButton;
@@ -36,6 +43,7 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
             value1 = itemView.findViewById(R.id.requestValue1);
             value2 = itemView.findViewById(R.id.requestValue2);
             value3 = itemView.findViewById(R.id.requestValue3);
+            value4 = itemView.findViewById(R.id.requestValue4);
             editButton = itemView.findViewById(R.id.editRequestButton);
             deleteButton = itemView.findViewById(R.id.deleteRequestButton);
             acceptButton = itemView.findViewById(R.id.requestAcceptButton);
@@ -88,6 +96,7 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
         holder.value1.setText("Request test 1");
         holder.value2.setText("Request test 2");
         holder.value3.setText("Request test 3");
+        holder.value4.setText("Request test 4");
 
         //TODO: perform check if logged in user is the owner of a request. Toggle visibility
         //attribute of horizontal linear layout containing edit and delete buttons as well as
@@ -96,7 +105,9 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
         holder.editButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //TODO: call edit dialogue fragment(s?)
+                if (listener != null) {
+                    listener.onEditClick(holder.value1.getText().toString(), holder.value2.getText().toString(), holder.value3.getText().toString(), holder.value4.getText().toString());
+                }
             }
         });
 

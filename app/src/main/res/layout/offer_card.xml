@@ -52,6 +52,15 @@
                 android:textStyle="bold"
                 />
 
+            <TextView
+                android:id="@+id/offerValue4"
+                android:layout_height="wrap_content"
+                android:layout_width="match_parent"
+                android:text="Test value 4"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                />
+
             <Button
                 android:id="@+id/offerAcceptButton"
                 android:layout_width="match_parent"
