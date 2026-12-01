@@ -34,7 +34,6 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
      *
      *
      */
-    // TODO: Rename and change types and number of parameters
 //    public static LoginRegisterFragment newInstance(String param1, String param2) {
 //        LoginRegisterFragment fragment = new LoginRegisterFragment();
 //        Bundle args = new Bundle();

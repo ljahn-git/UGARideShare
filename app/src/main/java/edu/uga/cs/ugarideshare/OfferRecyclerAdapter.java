@@ -13,6 +13,8 @@ import java.util.List;
 
 public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdapter.OfferHolder>
 {
+
+    //TODO: implement all instances of RideShareData.Offer with whatever final object class is
     private final Context context;
     private final List<RideShareData.Offer> offerList;
 

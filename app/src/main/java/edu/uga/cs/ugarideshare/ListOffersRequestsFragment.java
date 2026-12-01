@@ -34,6 +34,8 @@ public class ListOffersRequestsFragment extends Fragment {
     private OfferRecyclerAdapter offerRecyclerAdapter;
     private RequestRecyclerAdapter requestRecyclerAdapter;
 
+
+    //TODO: implement below using actual object classes
     private List<RideShareData.Request> requestList;
     private List<RideShareData.Offer> offerList;
 
@@ -98,7 +100,7 @@ public class ListOffersRequestsFragment extends Fragment {
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getActivity());
         recyclerView.setLayoutManager(layoutManager);
 
-        //TODO: retrieve data based on value of offers and pass data (along with offers) to CardRecyclerAdapter object
+        //TODO: retrieve data based on value of offers and pass data (along with offers) to CardRecyclerAdapter objects
 
         if (offers == 0) {
             requestRecyclerAdapter = new RequestRecyclerAdapter(requireContext(), requestList, new RequestRecyclerAdapter.OnEditClickListener() {
