@@ -61,7 +61,7 @@ public class HomeActivity extends AppCompatActivity {
         Fragment fragment = null;
 
         if (menuItem.getItemId() == R.id.menu_review) {
-            fragment = new LoginRegisterFragment(); //TODO: replace with actual fragment
+            fragment = new ListAcceptedRidesFragment();
         } else if (menuItem.getItemId() == R.id.menu_logout) {
             //fragment = new LoginRegisterFragment();
             //finish();
@@ -69,7 +69,7 @@ public class HomeActivity extends AppCompatActivity {
             userDatabase.logout();
             getOnBackPressedDispatcher().onBackPressed();
         } else {
-            return;
+            fragment = new ListOffersRequestsFragment(); //May need to pass in a value for offers?
         }
 
         FragmentManager fragmentManager = getSupportFragmentManager();

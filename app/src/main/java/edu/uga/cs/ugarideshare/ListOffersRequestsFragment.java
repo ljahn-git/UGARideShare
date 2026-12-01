@@ -22,13 +22,6 @@ import com.google.android.material.floatingactionbutton.FloatingActionButton;
  */
 public class ListOffersRequestsFragment extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
-
-    // TODO: Rename and change types of parameters
-
     private FloatingActionButton addButton;
     private RecyclerView recyclerView;
     private OfferRecyclerAdapter offerRecyclerAdapter;
@@ -39,7 +32,7 @@ public class ListOffersRequestsFragment extends Fragment {
     private List<RideShareData.Request> requestList;
     private List<RideShareData.Offer> offerList;
 
-    private int offers;
+    private int offers = 1;
 
     public ListOffersRequestsFragment() {
         // Required empty public constructor
@@ -51,7 +44,6 @@ public class ListOffersRequestsFragment extends Fragment {
      *
      * @return A new instance of fragment ListOffersRequestsFragment.
      */
-    // TODO: Rename and change types and number of parameters
     public static ListOffersRequestsFragment newInstance(int offers) {
         ListOffersRequestsFragment fragment = new ListOffersRequestsFragment();
         Bundle args = new Bundle();
