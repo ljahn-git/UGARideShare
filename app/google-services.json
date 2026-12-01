@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "391215109613",
+    "firebase_url": "https://ugarideshare-4a0a7-default-rtdb.firebaseio.com",
+    "project_id": "ugarideshare-4a0a7",
+    "storage_bucket": "ugarideshare-4a0a7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:391215109613:android:e6e02760d0e45381c783e4",
+        "android_client_info": {
+          "package_name": "edu.uga.cs.ugarideshare"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAEP6Xo2PvJKEZyE7LCHYXMm_OyxBskNxo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
