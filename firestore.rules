@@ -1,0 +1,111 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasUserProfile() {
+      return signedIn()
+          && exists(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function validNewRide(data) {
+      return data.keys().hasAll([
+            'userPosted', 'datePosted', 'timePosted', 'type',
+            'pickupLocation', 'dropoffLocation', 'rideDate', 'rideTime',
+            'cost', 'currentStatus', 'userAccepted'
+          ])
+          && data.keys().hasOnly([
+            'userPosted', 'datePosted', 'timePosted', 'type',
+            'pickupLocation', 'dropoffLocation', 'rideDate', 'rideTime',
+            'cost', 'currentStatus', 'userAccepted'
+          ])
+          && data.userPosted == request.auth.uid
+          && data.datePosted is string
+          && data.timePosted is string
+          && data.type in ['offer', 'request']
+          && data.pickupLocation is string
+          && data.pickupLocation.size() > 0
+          && data.dropoffLocation is string
+          && data.dropoffLocation.size() > 0
+          && data.rideDate is string
+          && data.rideDate.size() > 0
+          && data.rideTime is string
+          && data.rideTime.size() > 0
+          && data.cost is number
+          && data.cost >= 0
+          && data.currentStatus == 'open'
+          && data.userAccepted == null;
+    }
+
+    match /users/{userId} {
+      allow create: if signedIn()
+          && request.auth.uid == userId
+          && request.resource.data.keys().hasOnly(['username', 'email', 'credits'])
+          && request.resource.data.keys().hasAll(['username', 'email', 'credits'])
+          && request.resource.data.username is string
+          && request.resource.data.username.size() > 0
+          && request.resource.data.email == request.auth.token.email
+          && request.resource.data.credits == 0;
+      allow get: if signedIn() && request.auth.uid == userId;
+      allow list, delete: if false;
+      allow update: if resource.data.credits is number
+          && request.resource.data.credits is number
+          && request.resource.data.credits >= 0
+          && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['credits']);
+    }
+
+    match /rides/{rideId} {
+      allow read: if signedIn();
+      allow create: if hasUserProfile() && validNewRide(request.resource.data);
+      allow update: if signedIn() && (
+          (
+            resource.data.userPosted == request.auth.uid
+            && resource.data.currentStatus == 'open'
+            && request.resource.data.currentStatus == resource.data.currentStatus
+            && request.resource.data.userAccepted == resource.data.userAccepted
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly([
+                  'pickupLocation', 'dropoffLocation', 'rideDate', 'rideTime', 'cost'
+                ])
+            && request.resource.data.pickupLocation is string
+            && request.resource.data.pickupLocation.size() > 0
+            && request.resource.data.dropoffLocation is string
+            && request.resource.data.dropoffLocation.size() > 0
+            && request.resource.data.rideDate is string
+            && request.resource.data.rideDate.size() > 0
+            && request.resource.data.rideTime is string
+            && request.resource.data.rideTime.size() > 0
+            && request.resource.data.cost is number
+            && request.resource.data.cost >= 0
+          )
+          ||
+          (
+            resource.data.currentStatus == 'open'
+            && request.resource.data.currentStatus == 'accepted'
+            && request.resource.data.userAccepted == request.auth.uid
+            && resource.data.userPosted != request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['currentStatus', 'userAccepted'])
+          )
+          ||
+          (
+            resource.data.currentStatus == 'accepted'
+            && request.resource.data.currentStatus == 'completed'
+            && (
+              resource.data.userPosted == request.auth.uid
+              || resource.data.userAccepted == request.auth.uid
+            )
+            && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['currentStatus'])
+          )
+        );
+      allow delete: if signedIn()
+          && resource.data.userPosted == request.auth.uid
+          && resource.data.currentStatus == 'open';
+    }
+  }
+}
