@@ -20,6 +20,7 @@ import com.google.android.material.navigation.NavigationView;
 
 public class HomeActivity extends AppCompatActivity {
 
+    UserDatabase userDatabase;
     private DrawerLayout drawerLayout;
     private Toolbar toolbar;
     private NavigationView navigationView;
@@ -65,6 +66,7 @@ public class HomeActivity extends AppCompatActivity {
             //fragment = new LoginRegisterFragment();
             //finish();
             //TODO: implement logout functionality
+            userDatabase.logout();
             getOnBackPressedDispatcher().onBackPressed();
         } else {
             return;
