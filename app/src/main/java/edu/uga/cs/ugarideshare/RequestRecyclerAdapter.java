@@ -29,6 +29,7 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
 
         public Button editButton;
         public Button deleteButton;
+        public Button acceptButton;
 
         public RequestHolder(View itemView) {
             super(itemView);
@@ -37,6 +38,7 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
             value3 = itemView.findViewById(R.id.requestValue3);
             editButton = itemView.findViewById(R.id.editRequestButton);
             deleteButton = itemView.findViewById(R.id.deleteRequestButton);
+            acceptButton = itemView.findViewById(R.id.requestAcceptButton);
 
         }
     }
@@ -88,7 +90,8 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
         holder.value3.setText("Request test 3");
 
         //TODO: perform check if logged in user is the owner of a request. Toggle visibility
-        //attribute of horizontal linear layout containing edit and delete buttons accordingly.
+        //attribute of horizontal linear layout containing edit and delete buttons as well as
+        // accept button accordingly.
 
         holder.editButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -100,7 +103,14 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
         holder.deleteButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //TODO: call edit dialogue fragment(s?)
+                //TODO: delete ride request from database
+            }
+        });
+
+        holder.acceptButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //TODO: accept ride request
             }
         });
 

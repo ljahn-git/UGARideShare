@@ -30,6 +30,7 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         public TextView value3;
         public Button editButton;
         public Button deleteButton;
+        public Button acceptButton;
 
         public OfferHolder(View itemView) {
             super(itemView);
@@ -38,6 +39,7 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
             value3 = itemView.findViewById(R.id.offerValue3);
             editButton = itemView.findViewById(R.id.editOfferButton);
             deleteButton = itemView.findViewById(R.id.deleteOfferButton);
+            acceptButton = itemView.findViewById(R.id.offerAcceptButton);
         }
     }
 
@@ -98,7 +100,14 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         holder.deleteButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //TODO: call edit dialogue fragment(s?)
+                //TODO: delete ride offer from database
+            }
+        });
+
+        holder.acceptButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                //TODO: accept ride offer
             }
         });
 
