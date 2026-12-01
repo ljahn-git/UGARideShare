@@ -25,7 +25,7 @@ public class LoginDialogFragment extends DialogFragment {
 
     // TODO: Rename and change types of parameters
 
-    private EditText usernameField;
+    private EditText emailField;
     private EditText passwordField;
 
     private LoginRegisterFragment hostFragment;
@@ -64,7 +64,7 @@ public class LoginDialogFragment extends DialogFragment {
     public Dialog onCreateDialog(Bundle savedInstanceState) {
         LayoutInflater inflater = (LayoutInflater) getActivity().getSystemService(Context.LAYOUT_INFLATER_SERVICE);
         final View layout = inflater.inflate(R.layout.fragment_login_dialog, getActivity().findViewById(R.id.root));
-        usernameField = layout.findViewById(R.id.usernameField);
+        emailField = layout.findViewById(R.id.emailField);
         passwordField = layout.findViewById(R.id.passwordField);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
@@ -82,10 +82,10 @@ public class LoginDialogFragment extends DialogFragment {
     private class ButtonClickListener implements DialogInterface.OnClickListener {
         @Override
         public void onClick(DialogInterface dialog, int which) {
-            String username = usernameField.getText().toString();
+            String email = emailField.getText().toString();
             String password = passwordField.getText().toString();
 
-            hostFragment.login(username, password);
+            hostFragment.login(email, password);
             dismiss();
         }
     }
