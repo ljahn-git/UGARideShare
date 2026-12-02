@@ -1,8 +1,10 @@
 package edu.uga.cs.ugarideshare;
 
+import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.MenuItem;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.ActionBarDrawerToggle;
@@ -65,7 +67,11 @@ public class HomeActivity extends AppCompatActivity {
             fragment = new ListAcceptedRidesFragment();
         } else if (menuItem.getItemId() == R.id.menu_logout) {
             userDatabase.logout();
-            getOnBackPressedDispatcher().onBackPressed();
+            Toast.makeText(this, "Logged out successfully", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(HomeActivity.this, MainActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+            startActivity(intent);
+            finish();
             drawerLayout.closeDrawers();
             return;
         } else {

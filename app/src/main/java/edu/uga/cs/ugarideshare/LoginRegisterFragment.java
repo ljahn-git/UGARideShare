@@ -107,10 +107,12 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
             if (!isAdded()) {
                 return;
             }
-            String message = successful
-                    ? "Registration successful."
-                    : error.getMessage();
-            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+            if (successful) {
+                Toast.makeText(requireContext(), "Registration successful.", Toast.LENGTH_SHORT).show();
+                startActivity(new Intent(requireContext(), HomeActivity.class));
+            } else {
+                Toast.makeText(requireContext(), error != null ? error.getMessage() : "Registration failed.", Toast.LENGTH_LONG).show();
+            }
         });
     }
 }
