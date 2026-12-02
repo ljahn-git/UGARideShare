@@ -91,12 +91,13 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
 //        holder.quizValue3.setVisibility(View.VISIBLE);
 //        holder.quizValue3.setText("Score: " + quiz.getCorrectAnswers() + " / 6");
 
-        //TODO: Get values from the database
+        if (requestList == null || position >= requestList.size()) return;
+        RidesDatabase ride = requestList.get(position);
 
-        holder.value1.setText("Request test 1");
-        holder.value2.setText("Request test 2");
-        holder.value3.setText("Request test 3");
-        holder.value4.setText("Request test 4");
+        holder.value1.setText("From: " + (ride.getPickupLocation() != null ? ride.getPickupLocation() : ""));
+        holder.value2.setText("To: " + (ride.getDropoffLocation() != null ? ride.getDropoffLocation() : ""));
+        holder.value3.setText("Date: " + (ride.getRideDate() != null ? ride.getRideDate() : ""));
+        holder.value4.setText("Time: " + (ride.getRideTime() != null ? ride.getRideTime() : ""));
 
         //TODO: perform check if logged in user is the owner of a request. Toggle visibility
         //attribute of horizontal linear layout containing edit and delete buttons as well as

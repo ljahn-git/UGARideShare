@@ -94,12 +94,13 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
 //        holder.quizValue3.setVisibility(View.VISIBLE);
 //        holder.quizValue3.setText("Score: " + quiz.getCorrectAnswers() + " / 6");
 
-        //TODO: Get values from the database
+        if (offerList == null || position >= offerList.size()) return;
+        RidesDatabase ride = offerList.get(position);
 
-        holder.value1.setText("Offer test 1");
-        holder.value2.setText("Offer test 2");
-        holder.value3.setText("Offer test 3");
-        holder.value4.setText("Offer test 4");
+        holder.value1.setText("From: " + (ride.getPickupLocation() != null ? ride.getPickupLocation() : ""));
+        holder.value2.setText("To: " + (ride.getDropoffLocation() != null ? ride.getDropoffLocation() : ""));
+        holder.value3.setText("Date: " + (ride.getRideDate() != null ? ride.getRideDate() : ""));
+        holder.value4.setText("Time: " + (ride.getRideTime() != null ? ride.getRideTime() : ""));
 
         holder.editButton.setOnClickListener(new View.OnClickListener() {
             @Override

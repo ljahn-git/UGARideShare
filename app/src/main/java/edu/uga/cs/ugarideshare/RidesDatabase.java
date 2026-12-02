@@ -1,13 +1,17 @@
 package edu.uga.cs.ugarideshare;
 
-import com.google.firebase.firestore.CollectionReference;
+import androidx.annotation.NonNull;
+
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.DocumentSnapshot;
-import com.google.firebase.firestore.Exclude;
-import com.google.firebase.firestore.FirebaseFirestore;
-import com.google.firebase.firestore.QueryDocumentSnapshot;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.Exclude;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.MutableData;
+import com.google.firebase.database.Transaction;
+import com.google.firebase.database.ValueEventListener;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
@@ -20,8 +24,8 @@ import java.util.Map;
 public class RidesDatabase {
 
     public static final String COLLECTION_NAME = "rides";
-    public static final String TYPE_OFFER = "offer";
-    public static final String TYPE_REQUEST = "request";
+    public static final String OFFERS_NODE = "offers";
+    public static final String REQUESTS_NODE = "requests";
     public static final String STATUS_OPEN = "open";
     public static final String STATUS_ACCEPTED = "accepted";
     public static final String STATUS_COMPLETED = "completed";
@@ -29,7 +33,6 @@ public class RidesDatabase {
     public static final String USER_POSTED = "userPosted";
     public static final String DATE_POSTED = "datePosted";
     public static final String TIME_POSTED = "timePosted";
-    public static final String TYPE = "type";
     public static final String PICKUP_LOCATION = "pickupLocation";
     public static final String DROPOFF_LOCATION = "dropoffLocation";
     public static final String RIDE_DATE = "rideDate";
@@ -42,7 +45,6 @@ public class RidesDatabase {
     private String userPosted;
     private String datePosted;
     private String timePosted;
-    private String type;
     private String pickupLocation;
     private String dropoffLocation;
     private String rideDate;
@@ -60,8 +62,12 @@ public class RidesDatabase {
     public RidesDatabase() {
     }
 
-    private static CollectionReference collection() {
-        return FirebaseFirestore.getInstance().collection(COLLECTION_NAME);
+    private static DatabaseReference offersReference() {
+        return FirebaseDatabase.getInstance().getReference(COLLECTION_NAME).child(OFFERS_NODE);
+    }
+
+    private static DatabaseReference requestsReference() {
+        return FirebaseDatabase.getInstance().getReference(COLLECTION_NAME).child(REQUESTS_NODE);
     }
 
     @Exclude
@@ -96,14 +102,6 @@ public class RidesDatabase {
 
     public void setTimePosted(String timePosted) {
         this.timePosted = timePosted;
-    }
-
-    public String getType() {
-        return type;
-    }
-
-    public void setType(String type) {
-        this.type = type;
     }
 
     public String getPickupLocation() {
@@ -167,7 +165,6 @@ public class RidesDatabase {
         data.put(USER_POSTED, userPosted);
         data.put(DATE_POSTED, datePosted);
         data.put(TIME_POSTED, timePosted);
-        data.put(TYPE, type);
         data.put(PICKUP_LOCATION, pickupLocation);
         data.put(DROPOFF_LOCATION, dropoffLocation);
         data.put(RIDE_DATE, rideDate);
@@ -181,16 +178,16 @@ public class RidesDatabase {
     public void postRideOffer(String pickupLocation, String dropoffLocation,
                               String rideDate, String rideTime, double cost,
                               Callback<Void> callback) {
-        createRide(TYPE_OFFER, pickupLocation, dropoffLocation, rideDate, rideTime, cost, callback);
+        createRide(true, pickupLocation, dropoffLocation, rideDate, rideTime, cost, callback);
     }
 
     public void postRideRequest(String pickupLocation, String dropoffLocation,
                                 String rideDate, String rideTime, double cost,
                                 Callback<Void> callback) {
-        createRide(TYPE_REQUEST, pickupLocation, dropoffLocation, rideDate, rideTime, cost, callback);
+        createRide(false, pickupLocation, dropoffLocation, rideDate, rideTime, cost, callback);
     }
 
-    public void updateRide(String rideId, String type, String pickupLocation,
+    public void updateRide(String rideId, boolean isOffer, String pickupLocation,
                            String dropoffLocation, String rideDate, String rideTime,
                            double cost, Callback<Void> callback) {
         String userId = getCurrentUserId();
@@ -200,10 +197,6 @@ public class RidesDatabase {
         }
         if (isBlank(rideId)) {
             callback.onError(new IllegalArgumentException("Ride ID is required."));
-            return;
-        }
-        if (!TYPE_OFFER.equals(type) && !TYPE_REQUEST.equals(type)) {
-            callback.onError(new IllegalArgumentException("Ride type must be offer or request."));
             return;
         }
         if (isBlank(pickupLocation) || isBlank(dropoffLocation)
@@ -217,43 +210,49 @@ public class RidesDatabase {
             return;
         }
 
-        DocumentReference rideReference = collection().document(rideId);
-        FirebaseFirestore.getInstance().runTransaction(transaction -> {
-                    DocumentSnapshot ride = transaction.get(rideReference);
-                    if (!ride.exists()) {
-                        throw new IllegalStateException("Ride not found.");
-                    }
-                    if (!userId.equals(ride.getString(USER_POSTED))) {
-                        throw new IllegalStateException("Only the ride owner can update it.");
-                    }
-                    if (!type.equals(ride.getString(TYPE))) {
-                        throw new IllegalStateException("Ride type does not match.");
-                    }
-                    if (!STATUS_OPEN.equals(ride.getString(CURRENT_STATUS))) {
-                        throw new IllegalStateException("Only open rides can be updated.");
-                    }
+        DatabaseReference ref = isOffer ? offersReference().child(rideId) : requestsReference().child(rideId);
+        ref.runTransaction(new Transaction.Handler() {
+            @NonNull
+            @Override
+            public Transaction.Result doTransaction(@NonNull MutableData currentData) {
+                RidesDatabase ride = currentData.getValue(RidesDatabase.class);
+                if (ride == null) {
+                    return Transaction.abort();
+                }
+                if (!userId.equals(ride.getUserPosted())) {
+                    return Transaction.abort();
+                }
+                if (!STATUS_OPEN.equals(ride.getCurrentStatus())) {
+                    return Transaction.abort();
+                }
 
-                    transaction.update(rideReference,
-                            PICKUP_LOCATION, pickupLocation.trim(),
-                            DROPOFF_LOCATION, dropoffLocation.trim(),
-                            RIDE_DATE, rideDate.trim(),
-                            RIDE_TIME, rideTime.trim(),
-                            COST, cost);
-                    return null;
-                })
-                .addOnSuccessListener(unused -> callback.onSuccess(null))
-                .addOnFailureListener(callback::onError);
+                ride.setPickupLocation(pickupLocation.trim());
+                ride.setDropoffLocation(dropoffLocation.trim());
+                ride.setRideDate(rideDate.trim());
+                ride.setRideTime(rideTime.trim());
+                ride.setCost(cost);
+                currentData.setValue(ride);
+                return Transaction.success(currentData);
+            }
+
+            @Override
+            public void onComplete(DatabaseError error, boolean committed, DataSnapshot snapshot) {
+                if (error != null) {
+                    callback.onError(error.toException());
+                } else if (!committed) {
+                    callback.onError(new IllegalStateException("Could not update ride."));
+                } else {
+                    callback.onSuccess(null);
+                }
+            }
+        });
     }
 
-    private void createRide(String type, String pickupLocation, String dropoffLocation,
+    private void createRide(boolean isOffer, String pickupLocation, String dropoffLocation,
                             String rideDate, String rideTime, double cost, Callback<Void> callback) {
         String userId = getCurrentUserId();
         if (userId == null) {
             callback.onError(new IllegalStateException("Sign in before posting a ride."));
-            return;
-        }
-        if (!TYPE_OFFER.equals(type) && !TYPE_REQUEST.equals(type)) {
-            callback.onError(new IllegalArgumentException("Ride type must be offer or request."));
             return;
         }
         if (isBlank(pickupLocation) || isBlank(dropoffLocation)
@@ -274,7 +273,6 @@ public class RidesDatabase {
         ride.setUserPosted(userId);
         ride.setDatePosted(dateFormat.format(now));
         ride.setTimePosted(timeFormat.format(now));
-        ride.setType(type);
         ride.setPickupLocation(pickupLocation.trim());
         ride.setDropoffLocation(dropoffLocation.trim());
         ride.setRideDate(rideDate.trim());
@@ -283,50 +281,70 @@ public class RidesDatabase {
         ride.setCurrentStatus(STATUS_OPEN);
         ride.setUserAccepted(null);
 
-        collection()
-                .add(ride.toMap())
-                .addOnSuccessListener(documentReference -> callback.onSuccess(null))
+        DatabaseReference newRef = isOffer ? offersReference().push() : requestsReference().push();
+        newRef.setValue(ride.toMap())
+                .addOnSuccessListener(unused -> callback.onSuccess(null))
                 .addOnFailureListener(callback::onError);
     }
 
-    public void loadRides(String type, Callback<List<RidesDatabase>> callback) {
-        if (!TYPE_OFFER.equals(type) && !TYPE_REQUEST.equals(type)) {
-            callback.onError(new IllegalArgumentException("Ride type must be offer or request."));
-            return;
-        }
+    public void loadOffers(Callback<List<RidesDatabase>> callback) {
+        loadRides(true, callback);
+    }
+
+    public void loadRequests(Callback<List<RidesDatabase>> callback) {
+        loadRides(false, callback);
+    }
+
+    private void loadRides(boolean isOffer, Callback<List<RidesDatabase>> callback) {
         if (getCurrentUserId() == null) {
             callback.onError(new IllegalStateException("Sign in to view rides."));
             return;
         }
 
-        collection()
-                .whereEqualTo(TYPE, type)
-                .get()
-                .addOnSuccessListener(querySnapshot -> {
-                    List<RidesDatabase> rides = new ArrayList<>();
-                    for (QueryDocumentSnapshot document : querySnapshot) {
-                        RidesDatabase ride = document.toObject(RidesDatabase.class);
-                        ride.setId(document.getId());
-                        rides.add(ride);
-                    }
-                    callback.onSuccess(rides);
-                })
-                .addOnFailureListener(callback::onError);
+        DatabaseReference ref = isOffer ? offersReference() : requestsReference();
+        ref.addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<RidesDatabase> rides = new ArrayList<>();
+                for (DataSnapshot child : snapshot.getChildren()) {
+                    RidesDatabase ride = new RidesDatabase();
+                    ride.setId(child.getKey());
+                    ride.setUserPosted(child.child(USER_POSTED).getValue(String.class));
+                    ride.setDatePosted(child.child(DATE_POSTED).getValue(String.class));
+                    ride.setTimePosted(child.child(TIME_POSTED).getValue(String.class));
+                    ride.setPickupLocation(child.child(PICKUP_LOCATION).getValue(String.class));
+                    ride.setDropoffLocation(child.child(DROPOFF_LOCATION).getValue(String.class));
+                    ride.setRideDate(child.child(RIDE_DATE).getValue(String.class));
+                    ride.setRideTime(child.child(RIDE_TIME).getValue(String.class));
+                    Double costVal = child.child(COST).getValue(Double.class);
+                    ride.setCost(costVal != null ? costVal : 0.0);
+                    ride.setCurrentStatus(child.child(CURRENT_STATUS).getValue(String.class));
+                    ride.setUserAccepted(child.child(USER_ACCEPTED).getValue(String.class));
+                    rides.add(ride);
+                }
+                callback.onSuccess(rides);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                callback.onError(error.toException());
+            }
+        });
     }
 
     public void acceptRideOffer(String rideId, Callback<Void> callback) {
-        updateRideStatus(rideId, STATUS_ACCEPTED, TYPE_OFFER, callback);
+        updateRideStatus(rideId, STATUS_ACCEPTED, true, callback);
     }
 
     public void acceptRideRequest(String rideId, Callback<Void> callback) {
-        updateRideStatus(rideId, STATUS_ACCEPTED, TYPE_REQUEST, callback);
+        updateRideStatus(rideId, STATUS_ACCEPTED, false, callback);
     }
 
-    public void confirmRide(String rideId, Callback<Void> callback) {
-        updateRideStatus(rideId, STATUS_COMPLETED, null, callback);
+    public void confirmRide(String rideId, boolean isOffer, Callback<Void> callback) {
+        updateRideStatus(rideId, STATUS_COMPLETED, isOffer, callback);
     }
 
-    private void updateRideStatus(String rideId, String newStatus, String type,
+    private void updateRideStatus(String rideId, String newStatus, boolean isOffer,
                                   Callback<Void> callback) {
         String userId = getCurrentUserId();
         if (userId == null) {
@@ -337,59 +355,65 @@ public class RidesDatabase {
             callback.onError(new IllegalArgumentException("Ride ID is required."));
             return;
         }
-        if (type != null && !TYPE_OFFER.equals(type) && !TYPE_REQUEST.equals(type)) {
-            callback.onError(new IllegalArgumentException("Ride type must be offer or request."));
-            return;
-        }
 
-        DocumentReference rideReference = collection().document(rideId);
-        FirebaseFirestore.getInstance().runTransaction(transaction -> {
-                    DocumentSnapshot ride = transaction.get(rideReference);
-                    if (!ride.exists()) {
-                        throw new IllegalStateException("Ride not found.");
-                    }
-                    if (type != null && !type.equals(ride.getString(TYPE))) {
-                        throw new IllegalStateException("Ride type does not match.");
-                    }
+        DatabaseReference ref = isOffer ? offersReference().child(rideId) : requestsReference().child(rideId);
+        ref.runTransaction(new Transaction.Handler() {
+            @NonNull
+            @Override
+            public Transaction.Result doTransaction(@NonNull MutableData currentData) {
+                RidesDatabase ride = currentData.getValue(RidesDatabase.class);
+                if (ride == null) {
+                    return Transaction.abort();
+                }
 
-                    String ownerId = ride.getString(USER_POSTED);
-                    String acceptedUserId = ride.getString(USER_ACCEPTED);
-                    String currentStatus = ride.getString(CURRENT_STATUS);
+                String ownerId = ride.getUserPosted();
+                String acceptedUserId = ride.getUserAccepted();
+                String currentStatus = ride.getCurrentStatus();
 
-                    if (STATUS_ACCEPTED.equals(newStatus)) {
-                        if (!STATUS_OPEN.equals(currentStatus)) {
-                            throw new IllegalStateException("Only open rides can be accepted.");
-                        }
-                        if (userId.equals(ownerId)) {
-                            throw new IllegalStateException("You cannot accept your own ride.");
-                        }
-                        transaction.update(rideReference,
-                                CURRENT_STATUS, STATUS_ACCEPTED,
-                                USER_ACCEPTED, userId);
-                    } else {
-                        if (!STATUS_ACCEPTED.equals(currentStatus)) {
-                            throw new IllegalStateException("Only accepted rides can be completed.");
-                        }
-                        if (!userId.equals(ownerId) && !userId.equals(acceptedUserId)) {
-                            throw new IllegalStateException("Only ride participants can complete a ride.");
-                        }
-                        transaction.update(rideReference, CURRENT_STATUS, STATUS_COMPLETED);
+                if (STATUS_ACCEPTED.equals(newStatus)) {
+                    if (!STATUS_OPEN.equals(currentStatus)) {
+                        return Transaction.abort();
                     }
-                    return null;
-                })
-                .addOnSuccessListener(unused -> callback.onSuccess(null))
-                .addOnFailureListener(callback::onError);
+                    if (userId.equals(ownerId)) {
+                        return Transaction.abort();
+                    }
+                    ride.setCurrentStatus(STATUS_ACCEPTED);
+                    ride.setUserAccepted(userId);
+                } else {
+                    if (!STATUS_ACCEPTED.equals(currentStatus)) {
+                        return Transaction.abort();
+                    }
+                    if (!userId.equals(ownerId) && !userId.equals(acceptedUserId)) {
+                        return Transaction.abort();
+                    }
+                    ride.setCurrentStatus(STATUS_COMPLETED);
+                }
+                currentData.setValue(ride);
+                return Transaction.success(currentData);
+            }
+
+            @Override
+            public void onComplete(DatabaseError error, boolean committed, DataSnapshot snapshot) {
+                if (error != null) {
+                    callback.onError(error.toException());
+                } else if (!committed) {
+                    callback.onError(new IllegalStateException("Could not update ride status."));
+                } else {
+                    callback.onSuccess(null);
+                }
+            }
+        });
     }
 
     public void deleteRideOffer(String rideId, Callback<Void> callback) {
-        deleteRide(rideId, TYPE_OFFER, callback);
+        deleteRide(rideId, true, callback);
     }
 
     public void deleteRideRequest(String rideId, Callback<Void> callback) {
-        deleteRide(rideId, TYPE_REQUEST, callback);
+        deleteRide(rideId, false, callback);
     }
 
-    private void deleteRide(String rideId, String type, Callback<Void> callback) {
+    private void deleteRide(String rideId, boolean isOffer, Callback<Void> callback) {
         String userId = getCurrentUserId();
         if (userId == null) {
             callback.onError(new IllegalStateException("Sign in before deleting a ride."));
@@ -399,32 +423,38 @@ public class RidesDatabase {
             callback.onError(new IllegalArgumentException("Ride ID is required."));
             return;
         }
-        if (type != null && !TYPE_OFFER.equals(type) && !TYPE_REQUEST.equals(type)) {
-            callback.onError(new IllegalArgumentException("Ride type must be offer or request."));
-            return;
-        }
 
-        DocumentReference rideReference = collection().document(rideId);
-        FirebaseFirestore.getInstance().runTransaction(transaction -> {
-                    DocumentSnapshot ride = transaction.get(rideReference);
-                    if (!ride.exists()) {
-                        throw new IllegalStateException("Ride not found.");
-                    }
-                    if (!userId.equals(ride.getString(USER_POSTED))) {
-                        throw new IllegalStateException("Only the ride owner can delete it.");
-                    }
-                    if (!STATUS_OPEN.equals(ride.getString(CURRENT_STATUS))) {
-                        throw new IllegalStateException("Only open rides can be deleted.");
-                    }
-                    if (type != null && !type.equals(ride.getString(TYPE))) {
-                        throw new IllegalStateException("Ride type does not match.");
-                    }
+        DatabaseReference ref = isOffer ? offersReference().child(rideId) : requestsReference().child(rideId);
+        ref.runTransaction(new Transaction.Handler() {
+            @NonNull
+            @Override
+            public Transaction.Result doTransaction(@NonNull MutableData currentData) {
+                RidesDatabase ride = currentData.getValue(RidesDatabase.class);
+                if (ride == null) {
+                    return Transaction.abort();
+                }
+                if (!userId.equals(ride.getUserPosted())) {
+                    return Transaction.abort();
+                }
+                if (!STATUS_OPEN.equals(ride.getCurrentStatus())) {
+                    return Transaction.abort();
+                }
 
-                    transaction.delete(rideReference);
-                    return null;
-                })
-                .addOnSuccessListener(unused -> callback.onSuccess(null))
-                .addOnFailureListener(callback::onError);
+                currentData.setValue(null);
+                return Transaction.success(currentData);
+            }
+
+            @Override
+            public void onComplete(DatabaseError error, boolean committed, DataSnapshot snapshot) {
+                if (error != null) {
+                    callback.onError(error.toException());
+                } else if (!committed) {
+                    callback.onError(new IllegalStateException("Could not delete ride."));
+                } else {
+                    callback.onSuccess(null);
+                }
+            }
+        });
     }
 
     private static String getCurrentUserId() {

@@ -1,11 +1,10 @@
 package edu.uga.cs.ugarideshare;
 
-import com.google.firebase.firestore.CollectionReference;
-import com.google.firebase.firestore.DocumentReference;
-import com.google.firebase.firestore.FieldValue;
-import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ServerValue;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -17,7 +16,7 @@ public final class UserDatabase {
     public static final String EMAIL = "email";
     public static final String CREDITS = "credits";
 
-    private final CollectionReference collection;
+    private final DatabaseReference database;
     private final FirebaseAuth auth;
 
     public interface Callback<T> {
@@ -31,15 +30,15 @@ public final class UserDatabase {
     }
 
     public UserDatabase() {
-        collection = FirebaseFirestore.getInstance().collection(COLLECTION_NAME);
+        database = FirebaseDatabase.getInstance().getReference(COLLECTION_NAME);
         auth = FirebaseAuth.getInstance();
     }
 
-    private DocumentReference user(String userId) {
+    private DatabaseReference user(String userId) {
         if (userId == null || userId.trim().isEmpty()) {
             throw new IllegalArgumentException("User ID is required.");
         }
-        return collection.document(userId);
+        return database.child(userId);
     }
 
     public void register(String username, String email, String password, AuthCallback callback) {
@@ -66,7 +65,7 @@ public final class UserDatabase {
                     profile.put(CREDITS, 0.0);
 
                     user(firebaseUser.getUid())
-                            .set(profile)
+                            .setValue(profile)
                             .addOnSuccessListener(unused -> callback.onComplete(true, null))
                             .addOnFailureListener(profileError ->
                                     firebaseUser.delete().addOnCompleteListener(deleteTask -> {
@@ -127,7 +126,8 @@ public final class UserDatabase {
 
         double adjustment = add ? amount : -amount;
         user(userId.trim())
-                .update(CREDITS, FieldValue.increment(adjustment))
+                .child(CREDITS)
+                .setValue(ServerValue.increment(adjustment))
                 .addOnSuccessListener(unused -> callback.onSuccess(null))
                 .addOnFailureListener(callback::onError);
     }

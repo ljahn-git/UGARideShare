@@ -12,6 +12,7 @@ import java.util.List;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
@@ -26,7 +27,6 @@ public class ListOffersRequestsFragment extends Fragment {
     private RecyclerView recyclerView;
     private OfferRecyclerAdapter offerRecyclerAdapter;
     private RequestRecyclerAdapter requestRecyclerAdapter;
-
 
     private List<RidesDatabase> requestList;
     private List<RidesDatabase> offerList;
@@ -76,11 +76,11 @@ public class ListOffersRequestsFragment extends Fragment {
             @Override
             public void onClick(View v) {
                 if (offers == 0) {
-                    AddRequestDialogFragment newFragment = new AddRequestDialogFragment();
+                    AddOfferDialogFragment newFragment = new AddOfferDialogFragment();
                     newFragment.setHostFragment(ListOffersRequestsFragment.this);
                     newFragment.show(getParentFragmentManager(), null);
                 } else {
-                    AddOfferDialogFragment newFragment = new AddOfferDialogFragment();
+                    AddRequestDialogFragment newFragment = new AddRequestDialogFragment();
                     newFragment.setHostFragment(ListOffersRequestsFragment.this);
                     newFragment.show(getParentFragmentManager(), null);
                 }
@@ -91,35 +91,97 @@ public class ListOffersRequestsFragment extends Fragment {
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getActivity());
         recyclerView.setLayoutManager(layoutManager);
 
-        //TODO: retrieve data based on value of offers and pass data (along with offers) to CardRecyclerAdapter objects
+        loadRidesData();
+    }
 
+    public void loadRidesData() {
+        RidesDatabase ridesDb = new RidesDatabase();
         if (offers == 0) {
-            requestRecyclerAdapter = new RequestRecyclerAdapter(requireContext(), requestList, new RequestRecyclerAdapter.OnEditClickListener() {
+            ridesDb.loadOffers(new RidesDatabase.Callback<List<RidesDatabase>>() {
                 @Override
-                public void onEditClick(String start, String end, String date, String time) {
-                    EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
-                    dialog.show(getChildFragmentManager(), "EditRideDialog");
+                public void onSuccess(List<RidesDatabase> result) {
+                    if (!isAdded()) return;
+                    offerList = result;
+                    offerRecyclerAdapter = new OfferRecyclerAdapter(requireContext(), offerList, new OfferRecyclerAdapter.OnEditClickListener() {
+                        @Override
+                        public void onEditClick(String start, String end, String date, String time) {
+                            EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
+                            dialog.show(getChildFragmentManager(), "EditRideDialog");
+                        }
+                    });
+                    recyclerView.setAdapter(offerRecyclerAdapter);
+                }
+
+                @Override
+                public void onError(Exception exception) {
+                    if (isAdded()) {
+                        Toast.makeText(requireContext(), "Error loading offers: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
                 }
             });
-            recyclerView.setAdapter(requestRecyclerAdapter);
         } else {
-            offerRecyclerAdapter = new OfferRecyclerAdapter(requireContext(), offerList, new OfferRecyclerAdapter.OnEditClickListener() {
+            ridesDb.loadRequests(new RidesDatabase.Callback<List<RidesDatabase>>() {
                 @Override
-                public void onEditClick(String start, String end, String date, String time) {
-                    EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
-                    dialog.show(getChildFragmentManager(), "EditRideDialog");
+                public void onSuccess(List<RidesDatabase> result) {
+                    if (!isAdded()) return;
+                    requestList = result;
+                    requestRecyclerAdapter = new RequestRecyclerAdapter(requireContext(), requestList, new RequestRecyclerAdapter.OnEditClickListener() {
+                        @Override
+                        public void onEditClick(String start, String end, String date, String time) {
+                            EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
+                            dialog.show(getChildFragmentManager(), "EditRideDialog");
+                        }
+                    });
+                    recyclerView.setAdapter(requestRecyclerAdapter);
+                }
+
+                @Override
+                public void onError(Exception exception) {
+                    if (isAdded()) {
+                        Toast.makeText(requireContext(), "Error loading requests: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
                 }
             });
-            recyclerView.setAdapter(offerRecyclerAdapter);
         }
     }
 
-
     public void saveNewRideOffer(String startingPoint, String endingPoint, String date) {
-        //TODO: implement save ride offers to database
+        RidesDatabase ridesDb = new RidesDatabase();
+        ridesDb.postRideOffer(startingPoint, endingPoint, date, "12:00 PM", 0.0, new RidesDatabase.Callback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), "Ride offer posted successfully.", Toast.LENGTH_SHORT).show();
+                    loadRidesData();
+                }
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), "Failed to post offer: " + exception.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 
     public void saveNewRideRequest(String startingPoint, String endingPoint, String date) {
-        //TODO: implement save ride requests to database
+        RidesDatabase ridesDb = new RidesDatabase();
+        ridesDb.postRideRequest(startingPoint, endingPoint, date, "12:00 PM", 0.0, new RidesDatabase.Callback<Void>() {
+            @Override
+            public void onSuccess(Void result) {
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), "Ride request posted successfully.", Toast.LENGTH_SHORT).show();
+                    loadRidesData();
+                }
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), "Failed to post request: " + exception.getMessage(), Toast.LENGTH_LONG).show();
+                }
+            }
+        });
     }
 }
