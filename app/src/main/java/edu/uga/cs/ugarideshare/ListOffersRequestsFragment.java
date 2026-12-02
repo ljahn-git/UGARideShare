@@ -10,7 +10,6 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
 
-import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -93,9 +92,10 @@ public class ListOffersRequestsFragment extends Fragment {
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getActivity());
         recyclerView.setLayoutManager(layoutManager);
 
-        if (offers == 0) {
-            offerList = new ArrayList<>();
+        offerList = new ArrayList<>();
+        requestList = new ArrayList<>();
 
+        if (offers == 0) {
             offerRecyclerAdapter = new OfferRecyclerAdapter(
                     requireContext(),
                     offerList,
@@ -110,8 +110,6 @@ public class ListOffersRequestsFragment extends Fragment {
             recyclerView.setAdapter(offerRecyclerAdapter);
 
         } else {
-            requestList = new ArrayList<>();
-
             requestRecyclerAdapter = new RequestRecyclerAdapter(
                     requireContext(),
                     requestList,
@@ -126,13 +124,13 @@ public class ListOffersRequestsFragment extends Fragment {
             recyclerView.setAdapter(requestRecyclerAdapter);
         }
 
-
         loadRidesData();
+    }
 
-//        if (offers == 0) {
-//            offerRecyclerAdapter = new OfferRecyclerAdapter(requireContext(), offerList,);
-//            recyclerView.setAdapter(offerRecyclerAdapter);
-//        }
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadRidesData();
     }
 
     public void loadRidesData() {
@@ -142,23 +140,13 @@ public class ListOffersRequestsFragment extends Fragment {
                 @Override
                 public void onSuccess(List<RidesDatabase> result) {
                     if (!isAdded()) return;
-                    offerList = result;
-
-                    Log.d("RIDE_DEBUG", "Offers returned: " + (result == null ? "null" : result.size()));
-
-//                    offerRecyclerAdapter = new OfferRecyclerAdapter(requireContext(), offerList, new OfferRecyclerAdapter.OnEditClickListener() {
-//                        @Override
-//                        public void onEditClick(String start, String end, String date, String time) {
-//                            EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
-//                            dialog.show(getChildFragmentManager(), "EditRideDialog");
-//                        }
-//                    });
-                    //recyclerView.setAdapter(offerRecyclerAdapter);
-
                     offerList.clear();
-                    offerList.addAll(result);
-                    offerRecyclerAdapter.notifyDataSetChanged();
-                    recyclerView.setAdapter(offerRecyclerAdapter);
+                    if (result != null) {
+                        offerList.addAll(result);
+                    }
+                    if (offerRecyclerAdapter != null) {
+                        offerRecyclerAdapter.notifyDataSetChanged();
+                    }
                 }
 
                 @Override
@@ -173,22 +161,13 @@ public class ListOffersRequestsFragment extends Fragment {
                 @Override
                 public void onSuccess(List<RidesDatabase> result) {
                     if (!isAdded()) return;
-                    requestList = result;
-
-                    Log.d("RIDE_DEBUG", "Requests returned: " + (result == null ? "null" : result.size()));
-
-//                    requestRecyclerAdapter = new RequestRecyclerAdapter(requireContext(), requestList, new RequestRecyclerAdapter.OnEditClickListener() {
-//                        @Override
-//                        public void onEditClick(String start, String end, String date, String time) {
-//                            EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
-//                            dialog.show(getChildFragmentManager(), "EditRideDialog");
-//                        }
-//                    });
-
                     requestList.clear();
-                    requestList.addAll(result);
-                    requestRecyclerAdapter.notifyDataSetChanged();
-                    recyclerView.setAdapter(requestRecyclerAdapter);
+                    if (result != null) {
+                        requestList.addAll(result);
+                    }
+                    if (requestRecyclerAdapter != null) {
+                        requestRecyclerAdapter.notifyDataSetChanged();
+                    }
                 }
 
                 @Override
