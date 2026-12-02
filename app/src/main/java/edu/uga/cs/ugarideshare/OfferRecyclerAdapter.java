@@ -14,9 +14,8 @@ import java.util.List;
 public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdapter.OfferHolder>
 {
 
-    //TODO: implement all instances of RideShareData.Offer with whatever final object class is
     private final Context context;
-    private final List<RideShareData.Offer> offerList;
+    private final List<RidesDatabase> offerList;
 
     private final OnEditClickListener listener;
 
@@ -24,7 +23,7 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
     public interface OnEditClickListener {
         void onEditClick(String start, String end, String date, String time);
     }
-    public OfferRecyclerAdapter(Context context, List<RideShareData.Offer> offerList, OnEditClickListener listener) {
+    public OfferRecyclerAdapter(Context context, List<RidesDatabase> offerList, OnEditClickListener listener) {
         this.context = context;
         this.offerList= offerList;
         this.listener = listener;

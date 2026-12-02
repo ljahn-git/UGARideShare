@@ -28,9 +28,8 @@ public class ListOffersRequestsFragment extends Fragment {
     private RequestRecyclerAdapter requestRecyclerAdapter;
 
 
-    //TODO: implement below using actual object classes
-    private List<RideShareData.Request> requestList;
-    private List<RideShareData.Offer> offerList;
+    private List<RidesDatabase> requestList;
+    private List<RidesDatabase> offerList;
 
     private int offers = 1;
 

@@ -20,7 +20,7 @@ public class ListAcceptedRidesFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private AcceptedRideRecyclerAdapter recyclerAdapter;
-    List<RideShareData.Ride> acceptedRidesList;
+    List<RidesDatabase> acceptedRidesList;
 
     public ListAcceptedRidesFragment() {
         // Required empty public constructor

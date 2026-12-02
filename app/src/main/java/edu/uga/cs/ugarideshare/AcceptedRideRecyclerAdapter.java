@@ -16,12 +16,11 @@ import edu.uga.cs.ugarideshare.R;
 
 public class AcceptedRideRecyclerAdapter extends RecyclerView.Adapter<AcceptedRideRecyclerAdapter.AcceptedRideHolder>
 {
-    //TODO: implement all instances of RideShareData.Offer with whatever final object class is
     private final Context context;
-    private final List<RideShareData.Ride> acceptedRideList;
+    private final List<RidesDatabase> acceptedRideList;
 
 
-    public AcceptedRideRecyclerAdapter(Context context, List<RideShareData.Ride> acceptedRideList) {
+    public AcceptedRideRecyclerAdapter(Context context, List<RidesDatabase> acceptedRideList) {
         this.context = context;
         this.acceptedRideList= acceptedRideList;
     }

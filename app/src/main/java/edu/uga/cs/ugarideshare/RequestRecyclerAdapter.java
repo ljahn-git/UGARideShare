@@ -13,16 +13,15 @@ import java.util.List;
 
 public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecyclerAdapter.RequestHolder>
 {
-    //TODO: implement all instances of RideShareData.Request with whatever final object class is
     private final Context context;
-    private final List<RideShareData.Request> requestList;
+    private final List<RidesDatabase> requestList;
     private final RequestRecyclerAdapter.OnEditClickListener listener;
 
     public interface OnEditClickListener {
         void onEditClick(String start, String end, String date, String time);
     }
 
-    public RequestRecyclerAdapter(Context context, List<RideShareData.Request> rideList, RequestRecyclerAdapter.OnEditClickListener listener) {
+    public RequestRecyclerAdapter(Context context, List<RidesDatabase> rideList, RequestRecyclerAdapter.OnEditClickListener listener) {
         this.context = context;
         this.requestList= rideList;
         this.listener = listener;

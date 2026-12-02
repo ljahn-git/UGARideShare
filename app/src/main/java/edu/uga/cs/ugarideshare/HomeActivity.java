@@ -37,6 +37,7 @@ public class HomeActivity extends AppCompatActivity {
             return insets;
         });
 
+        userDatabase = new UserDatabase();
         toolbar = findViewById(R.id.toolbar);
         setSupportActionBar(toolbar);
 
@@ -63,13 +64,12 @@ public class HomeActivity extends AppCompatActivity {
         if (menuItem.getItemId() == R.id.menu_review) {
             fragment = new ListAcceptedRidesFragment();
         } else if (menuItem.getItemId() == R.id.menu_logout) {
-            //fragment = new LoginRegisterFragment();
-            //finish();
-            //TODO: implement logout functionality
             userDatabase.logout();
             getOnBackPressedDispatcher().onBackPressed();
+            drawerLayout.closeDrawers();
+            return;
         } else {
-            fragment = new ListOffersRequestsFragment(); //May need to pass in a value for offers?
+            fragment = new ViewOffersRequestsFragment();
         }
 
         FragmentManager fragmentManager = getSupportFragmentManager();
