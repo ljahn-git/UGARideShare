@@ -10,7 +10,12 @@ import androidx.recyclerview.widget.RecyclerView;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,34 +25,10 @@ public class ListAcceptedRidesFragment extends Fragment {
 
     private RecyclerView recyclerView;
     private AcceptedRideRecyclerAdapter recyclerAdapter;
-    List<RidesDatabase> acceptedRidesList;
+    private List<RidesDatabase> acceptedRidesList;
 
     public ListAcceptedRidesFragment() {
         // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @return A new instance of fragment ListAcceptedRidesFragment.
-     */
-//    public static ListAcceptedRidesFragment newInstance(String param1, String param2) {
-//        ListAcceptedRidesFragment fragment = new ListAcceptedRidesFragment();
-//        Bundle args = new Bundle();
-//        args.putString(ARG_PARAM1, param1);
-//        args.putString(ARG_PARAM2, param2);
-//        fragment.setArguments(args);
-//        return fragment;
-//    }
-
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-//        if (getArguments() != null) {
-//            mParam1 = getArguments().getString(ARG_PARAM1);
-//            mParam2 = getArguments().getString(ARG_PARAM2);
-//        }
     }
 
     @Override
@@ -59,10 +40,76 @@ public class ListAcceptedRidesFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
         recyclerView = view.findViewById(R.id.recyclerView);
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getActivity());
         recyclerView.setLayoutManager(layoutManager);
+
+        acceptedRidesList = new ArrayList<>();
         recyclerAdapter = new AcceptedRideRecyclerAdapter(requireContext(), acceptedRidesList);
         recyclerView.setAdapter(recyclerAdapter);
+
+        loadAcceptedRides();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadAcceptedRides();
+    }
+
+    public void loadAcceptedRides() {
+        FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
+        if (currentUser == null) return;
+        String currentUserId = currentUser.getUid();
+
+        RidesDatabase ridesDb = new RidesDatabase();
+        acceptedRidesList.clear();
+
+        ridesDb.loadOffers(new RidesDatabase.Callback<List<RidesDatabase>>() {
+            @Override
+            public void onSuccess(List<RidesDatabase> offers) {
+                if (!isAdded()) return;
+                for (RidesDatabase ride : offers) {
+                    if (RidesDatabase.STATUS_ACCEPTED.equals(ride.getCurrentStatus()) &&
+                            (currentUserId.equals(ride.getUserPosted()) || currentUserId.equals(ride.getUserAccepted()))) {
+                        acceptedRidesList.add(ride);
+                    }
+                }
+                loadAcceptedRequests(currentUserId, ridesDb);
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), "Error loading accepted offers: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
+    }
+
+    private void loadAcceptedRequests(String currentUserId, RidesDatabase ridesDb) {
+        ridesDb.loadRequests(new RidesDatabase.Callback<List<RidesDatabase>>() {
+            @Override
+            public void onSuccess(List<RidesDatabase> requests) {
+                if (!isAdded()) return;
+                for (RidesDatabase ride : requests) {
+                    if (RidesDatabase.STATUS_ACCEPTED.equals(ride.getCurrentStatus()) &&
+                            (currentUserId.equals(ride.getUserPosted()) || currentUserId.equals(ride.getUserAccepted()))) {
+                        acceptedRidesList.add(ride);
+                    }
+                }
+                if (recyclerAdapter != null) {
+                    recyclerAdapter.notifyDataSetChanged();
+                }
+            }
+
+            @Override
+            public void onError(Exception exception) {
+                if (isAdded()) {
+                    Toast.makeText(requireContext(), "Error loading accepted requests: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
+                }
+            }
+        });
     }
 }

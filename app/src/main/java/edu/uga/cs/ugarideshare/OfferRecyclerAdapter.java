@@ -5,6 +5,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -21,7 +22,7 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
 
 
     public interface OnEditClickListener {
-        void onEditClick(String start, String end, String date, String time);
+        void onEditClick(String rideId, boolean isOffer, String start, String end, String date, String time);
     }
     public OfferRecyclerAdapter(Context context, List<RidesDatabase> offerList, OnEditClickListener listener) {
         this.context = context;
@@ -32,7 +33,6 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
 
 
     public static class OfferHolder extends RecyclerView.ViewHolder {
-        //Requires enough variables for both card types
         public TextView value1;
         public TextView value2;
         public TextView value3;
@@ -53,47 +53,15 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         }
     }
 
-    /**
-     *
-     * @param parent   The ViewGroup into which the new View will be added after it is bound to
-     *                 an adapter position.
-     * @param viewType The view type of the new View.
-     * @return
-     */
     @NonNull
     @Override
     public OfferHolder onCreateViewHolder(ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.offer_card, parent, false);
-
-
         return new OfferHolder(view);
     }
 
-    /**
-     *
-     * @param holder   The ViewHolder which should be updated to represent the contents of the
-     *                 item at the given position in the data set.
-     * @param position The position of the item within the adapter's data set.
-     */
     @Override
     public void onBindViewHolder(@NonNull OfferHolder holder, int position) {
-        //StateQuizData.Quiz quiz = quizList.get(position);
-//        String quizDateTime = quiz.getQuizDate();
-//        String datePart;
-//        String timePart;
-//        if (quizDateTime != null && quizDateTime.contains(" ")) {
-//            String[] parts = quizDateTime.split(" ");
-//            datePart = parts[0];
-//            timePart = parts.length > 1 ? parts[1] : "";
-//        } else {
-//            datePart = quizDateTime;
-//            timePart = "";
-//        }
-//        holder.quizValue1.setText("Date: " + datePart);
-//        holder.quizValue2.setText("Time: " + timePart);
-//        holder.quizValue3.setVisibility(View.VISIBLE);
-//        holder.quizValue3.setText("Score: " + quiz.getCorrectAnswers() + " / 6");
-
         if (offerList == null || position >= offerList.size()) return;
         RidesDatabase ride = offerList.get(position);
 
@@ -105,29 +73,65 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         holder.editButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //TODO: call edit dialogue fragment(s?)
-
                 if (listener != null) {
-                    listener.onEditClick(holder.value1.getText().toString(), holder.value2.getText().toString(), holder.value3.getText().toString(), holder.value4.getText().toString());
+                    listener.onEditClick(ride.getId(), true, ride.getPickupLocation(), ride.getDropoffLocation(), ride.getRideDate(), ride.getRideTime());
                 }
-
-//                EditDialogFragment newFragment = new EditDialogFragment();
-//                newFragment.setHostFragment(ListOffersRequestsFragment.this);
-//                newFragment.show(getParentFragmentManager(), null);
             }
         });
 
         holder.deleteButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //TODO: delete ride offer from database
+                RidesDatabase ridesDb = new RidesDatabase();
+                ridesDb.deleteRideOffer(ride.getId(), new RidesDatabase.Callback<Void>() {
+                    @Override
+                    public void onSuccess(Void result) {
+                        if (context != null) {
+                            Toast.makeText(context, "Ride offer deleted.", Toast.LENGTH_SHORT).show();
+                            int currentPos = holder.getAdapterPosition();
+                            if (currentPos != RecyclerView.NO_POSITION && currentPos < offerList.size()) {
+                                offerList.remove(currentPos);
+                                notifyItemRemoved(currentPos);
+                                notifyItemRangeChanged(currentPos, offerList.size());
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onError(Exception exception) {
+                        if (context != null) {
+                            Toast.makeText(context, "Failed to delete: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
             }
         });
 
         holder.acceptButton.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                //TODO: accept ride offer
+                RidesDatabase ridesDb = new RidesDatabase();
+                ridesDb.acceptRideOffer(ride.getId(), new RidesDatabase.Callback<Void>() {
+                    @Override
+                    public void onSuccess(Void result) {
+                        if (context != null) {
+                            Toast.makeText(context, "Ride offer accepted successfully.", Toast.LENGTH_SHORT).show();
+                            int currentPos = holder.getAdapterPosition();
+                            if (currentPos != RecyclerView.NO_POSITION && currentPos < offerList.size()) {
+                                offerList.remove(currentPos);
+                                notifyItemRemoved(currentPos);
+                                notifyItemRangeChanged(currentPos, offerList.size());
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onError(Exception exception) {
+                        if (context != null) {
+                            Toast.makeText(context, "Failed to accept: " + exception.getMessage(), Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                });
             }
         });
 

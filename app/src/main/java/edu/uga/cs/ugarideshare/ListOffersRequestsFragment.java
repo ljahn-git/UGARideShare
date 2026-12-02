@@ -99,10 +99,10 @@ public class ListOffersRequestsFragment extends Fragment {
             offerRecyclerAdapter = new OfferRecyclerAdapter(
                     requireContext(),
                     offerList,
-                    (start, end, date, time) -> {
+                    (rideId, isOffer, start, end, date, time) -> {
                         EditDialogFragment dialog =
-                                EditDialogFragment.newInstance(start, end, date, time);
-
+                                EditDialogFragment.newInstance(rideId, isOffer, start, end, date, time);
+                        dialog.setHostFragment(ListOffersRequestsFragment.this);
                         dialog.show(getChildFragmentManager(), "EditRideDialog");
                     }
             );
@@ -113,10 +113,10 @@ public class ListOffersRequestsFragment extends Fragment {
             requestRecyclerAdapter = new RequestRecyclerAdapter(
                     requireContext(),
                     requestList,
-                    (start, end, date, time) -> {
+                    (rideId, isOffer, start, end, date, time) -> {
                         EditDialogFragment dialog =
-                                EditDialogFragment.newInstance(start, end, date, time);
-
+                                EditDialogFragment.newInstance(rideId, isOffer, start, end, date, time);
+                        dialog.setHostFragment(ListOffersRequestsFragment.this);
                         dialog.show(getChildFragmentManager(), "EditRideDialog");
                     }
             );
