@@ -72,7 +72,6 @@ public class ViewOffersRequestsFragment extends Fragment {
         new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
             tab.setText(tabTitles[position]);
         }).attach();
-
     }
 
     public class ViewPagerAdapter extends FragmentStateAdapter {

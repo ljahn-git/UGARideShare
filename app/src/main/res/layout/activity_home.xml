@@ -27,11 +27,10 @@
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/fragmentContainerView"
-            android:name="edu.uga.cs.ugarideshare.ListOffersRequestsFragment"
+            android:name="edu.uga.cs.ugarideshare.ViewOffersRequestsFragment"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             />
-
     </LinearLayout>
 
     <com.google.android.material.navigation.NavigationView

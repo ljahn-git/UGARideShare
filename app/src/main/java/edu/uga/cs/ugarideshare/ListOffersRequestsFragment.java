@@ -7,8 +7,10 @@ import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.util.ArrayList;
 import java.util.List;
 
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -91,6 +93,40 @@ public class ListOffersRequestsFragment extends Fragment {
         RecyclerView.LayoutManager layoutManager = new LinearLayoutManager(getActivity());
         recyclerView.setLayoutManager(layoutManager);
 
+        if (offers == 0) {
+            offerList = new ArrayList<>();
+
+            offerRecyclerAdapter = new OfferRecyclerAdapter(
+                    requireContext(),
+                    offerList,
+                    (start, end, date, time) -> {
+                        EditDialogFragment dialog =
+                                EditDialogFragment.newInstance(start, end, date, time);
+
+                        dialog.show(getChildFragmentManager(), "EditRideDialog");
+                    }
+            );
+
+            recyclerView.setAdapter(offerRecyclerAdapter);
+
+        } else {
+            requestList = new ArrayList<>();
+
+            requestRecyclerAdapter = new RequestRecyclerAdapter(
+                    requireContext(),
+                    requestList,
+                    (start, end, date, time) -> {
+                        EditDialogFragment dialog =
+                                EditDialogFragment.newInstance(start, end, date, time);
+
+                        dialog.show(getChildFragmentManager(), "EditRideDialog");
+                    }
+            );
+
+            recyclerView.setAdapter(requestRecyclerAdapter);
+        }
+
+
         loadRidesData();
 
 //        if (offers == 0) {
@@ -107,13 +143,21 @@ public class ListOffersRequestsFragment extends Fragment {
                 public void onSuccess(List<RidesDatabase> result) {
                     if (!isAdded()) return;
                     offerList = result;
-                    offerRecyclerAdapter = new OfferRecyclerAdapter(requireContext(), offerList, new OfferRecyclerAdapter.OnEditClickListener() {
-                        @Override
-                        public void onEditClick(String start, String end, String date, String time) {
-                            EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
-                            dialog.show(getChildFragmentManager(), "EditRideDialog");
-                        }
-                    });
+
+                    Log.d("RIDE_DEBUG", "Offers returned: " + (result == null ? "null" : result.size()));
+
+//                    offerRecyclerAdapter = new OfferRecyclerAdapter(requireContext(), offerList, new OfferRecyclerAdapter.OnEditClickListener() {
+//                        @Override
+//                        public void onEditClick(String start, String end, String date, String time) {
+//                            EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
+//                            dialog.show(getChildFragmentManager(), "EditRideDialog");
+//                        }
+//                    });
+                    //recyclerView.setAdapter(offerRecyclerAdapter);
+
+                    offerList.clear();
+                    offerList.addAll(result);
+                    offerRecyclerAdapter.notifyDataSetChanged();
                     recyclerView.setAdapter(offerRecyclerAdapter);
                 }
 
@@ -130,13 +174,20 @@ public class ListOffersRequestsFragment extends Fragment {
                 public void onSuccess(List<RidesDatabase> result) {
                     if (!isAdded()) return;
                     requestList = result;
-                    requestRecyclerAdapter = new RequestRecyclerAdapter(requireContext(), requestList, new RequestRecyclerAdapter.OnEditClickListener() {
-                        @Override
-                        public void onEditClick(String start, String end, String date, String time) {
-                            EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
-                            dialog.show(getChildFragmentManager(), "EditRideDialog");
-                        }
-                    });
+
+                    Log.d("RIDE_DEBUG", "Requests returned: " + (result == null ? "null" : result.size()));
+
+//                    requestRecyclerAdapter = new RequestRecyclerAdapter(requireContext(), requestList, new RequestRecyclerAdapter.OnEditClickListener() {
+//                        @Override
+//                        public void onEditClick(String start, String end, String date, String time) {
+//                            EditDialogFragment dialog = EditDialogFragment.newInstance(start, end, date, time);
+//                            dialog.show(getChildFragmentManager(), "EditRideDialog");
+//                        }
+//                    });
+
+                    requestList.clear();
+                    requestList.addAll(result);
+                    requestRecyclerAdapter.notifyDataSetChanged();
                     recyclerView.setAdapter(requestRecyclerAdapter);
                 }
 
