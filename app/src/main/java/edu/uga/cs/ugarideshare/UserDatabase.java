@@ -26,6 +26,10 @@ public final class UserDatabase {
         void onError(Exception exception);
     }
 
+    public interface AuthCallback {
+        void onComplete(boolean successful, Exception error);
+    }
+
     public UserDatabase() {
         collection = FirebaseFirestore.getInstance().collection(COLLECTION_NAME);
         auth = FirebaseAuth.getInstance();
@@ -38,11 +42,12 @@ public final class UserDatabase {
         return collection.document(userId);
     }
 
-    public void register(String username, String email, String password, Callback<Void> callback) {
+    public void register(String username, String email, String password, AuthCallback callback) {
         String cleanUsername = username == null ? "" : username.trim();
         String cleanEmail = email == null ? "" : email.trim();
         if (cleanUsername.isEmpty() || cleanEmail.isEmpty() || password == null || password.isEmpty()) {
-            callback.onError(new IllegalArgumentException("Username, email, and password are required."));
+            callback.onComplete(false,
+                    new IllegalArgumentException("Username, email, and password are required."));
             return;
         }
 
@@ -50,7 +55,8 @@ public final class UserDatabase {
                 .addOnSuccessListener(result -> {
                     FirebaseUser firebaseUser = result.getUser();
                     if (firebaseUser == null) {
-                        callback.onError(new IllegalStateException("Firebase did not return the new user."));
+                        callback.onComplete(false,
+                                new IllegalStateException("Firebase did not return the new user."));
                         return;
                     }
 
@@ -61,25 +67,25 @@ public final class UserDatabase {
 
                     user(firebaseUser.getUid())
                             .set(profile)
-                            .addOnSuccessListener(unused -> callback.onSuccess(null))
+                            .addOnSuccessListener(unused -> callback.onComplete(true, null))
                             .addOnFailureListener(profileError ->
                                     firebaseUser.delete().addOnCompleteListener(deleteTask -> {
                                         if (deleteTask.isSuccessful()) {
-                                            callback.onError(profileError);
+                                            callback.onComplete(false, profileError);
                                         } else {
-                                            callback.onError(new IllegalStateException(
+                                            callback.onComplete(false, new IllegalStateException(
                                                     "Could not save the user profile or remove the incomplete account.",
                                                     profileError));
                                         }
                                     }));
                 })
-                .addOnFailureListener(callback::onError);
+                .addOnFailureListener(error -> callback.onComplete(false, error));
     }
 
-    public void login(String email, String password, Callback<FirebaseUser> callback) {
+    public void login(String email, String password, AuthCallback callback) {
         String cleanEmail = email == null ? "" : email.trim();
         if (cleanEmail.isEmpty() || password == null || password.isEmpty()) {
-            callback.onError(new IllegalArgumentException("Email and password are required."));
+            callback.onComplete(false, new IllegalArgumentException("Email and password are required."));
             return;
         }
 
@@ -87,12 +93,13 @@ public final class UserDatabase {
                 .addOnSuccessListener(result -> {
                     FirebaseUser firebaseUser = result.getUser();
                     if (firebaseUser == null) {
-                        callback.onError(new IllegalStateException("Firebase did not return the signed-in user."));
+                        callback.onComplete(false,
+                                new IllegalStateException("Firebase did not return the signed-in user."));
                         return;
                     }
-                    callback.onSuccess(firebaseUser);
+                    callback.onComplete(true, null);
                 })
-                .addOnFailureListener(callback::onError);
+                .addOnFailureListener(error -> callback.onComplete(false, error));
     }
 
     public void logout() {

@@ -2,6 +2,7 @@ package edu.uga.cs.ugarideshare;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -46,6 +47,7 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        userDatabase = new UserDatabase();
 //        if (getArguments() != null) {
 //            mParam1 = getArguments().getString(ARG_PARAM1);
 //            mParam2 = getArguments().getString(ARG_PARAM2);
@@ -87,19 +89,28 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
 
     @Override
     public void login(String email, String password) {
-        //TODO: Implement database/page navigation features here
-
-        userDatabase.login(email, password);
-
-        Intent intent = new Intent(getContext(), HomeActivity.class);
-        getContext().startActivity(intent); //uhoh
+        userDatabase.login(email, password, (successful, error) -> {
+            if (!isAdded()) {
+                return;
+            }
+            if (successful) {
+                startActivity(new Intent(requireContext(), HomeActivity.class));
+            } else {
+                Toast.makeText(requireContext(), error.getMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
     }
 
     @Override
     public void register(String username, String email, String password) {
-        //TODO: Implement database/page navigation features here
-
-        userDatabase.register(username, email, password);
-
+        userDatabase.register(username, email, password, (successful, error) -> {
+            if (!isAdded()) {
+                return;
+            }
+            String message = successful
+                    ? "Registration successful."
+                    : error.getMessage();
+            Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show();
+        });
     }
 }
