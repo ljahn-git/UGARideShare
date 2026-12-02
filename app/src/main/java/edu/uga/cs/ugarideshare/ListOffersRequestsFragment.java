@@ -92,6 +92,11 @@ public class ListOffersRequestsFragment extends Fragment {
         recyclerView.setLayoutManager(layoutManager);
 
         loadRidesData();
+
+//        if (offers == 0) {
+//            offerRecyclerAdapter = new OfferRecyclerAdapter(requireContext(), offerList,);
+//            recyclerView.setAdapter(offerRecyclerAdapter);
+//        }
     }
 
     public void loadRidesData() {

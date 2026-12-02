@@ -27,7 +27,7 @@
 
         <androidx.fragment.app.FragmentContainerView
             android:id="@+id/fragmentContainerView"
-            android:name="edu.uga.cs.ugarideshare.ViewOffersRequestsFragment"
+            android:name="edu.uga.cs.ugarideshare.ListOffersRequestsFragment"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             />
