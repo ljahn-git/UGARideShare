@@ -12,6 +12,9 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
+/**
+ * Class to help display a list of ride offers
+ */
 public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdapter.OfferHolder>
 {
 
@@ -21,6 +24,9 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
     private final OnEditClickListener listener;
 
 
+    /**
+     * Interface to implement update ride functionality
+     */
     public interface OnEditClickListener {
         void onEditClick(String rideId, boolean isOffer, String start, String end, String date, String time);
     }
@@ -31,7 +37,9 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
     }
 
 
-
+    /**
+     * Class that holds the values of the ride offer card
+     */
     public static class OfferHolder extends RecyclerView.ViewHolder {
         public TextView value1;
         public TextView value2;
@@ -41,6 +49,10 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         public Button deleteButton;
         public Button acceptButton;
 
+        /**
+         * Public constructor for an offer holder
+         * @param itemView
+         */
         public OfferHolder(View itemView) {
             super(itemView);
             value1 = itemView.findViewById(R.id.offerValue1);
@@ -53,6 +65,14 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         }
     }
 
+    /**
+     * Inflates the layout of an offer card
+     * @param parent The ViewGroup into which the new View will be added after it is bound to
+     *               an adapter position.
+     * @param viewType The view type of the new View.
+     *
+     * @return
+     */
     @NonNull
     @Override
     public OfferHolder onCreateViewHolder(ViewGroup parent, int viewType) {
@@ -60,6 +80,12 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
         return new OfferHolder(view);
     }
 
+    /**
+     * Sets the values of the card's text fields and adds listeners to the buttons
+     * @param holder The ViewHolder which should be updated to represent the contents of the
+     *        item at the given position in the data set.
+     * @param position The position of the item within the adapter's data set.
+     */
     @Override
     public void onBindViewHolder(@NonNull OfferHolder holder, int position) {
         if (offerList == null || position >= offerList.size()) return;
@@ -137,6 +163,10 @@ public class OfferRecyclerAdapter extends RecyclerView.Adapter<OfferRecyclerAdap
 
     }
 
+    /**
+     * Returns the number of offers displayed
+     * @return
+     */
     @Override
     public int getItemCount() {
         return offerList != null ? offerList.size() : 0;

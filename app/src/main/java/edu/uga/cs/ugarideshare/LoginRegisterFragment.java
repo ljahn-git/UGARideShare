@@ -13,9 +13,7 @@ import android.view.ViewGroup;
 import android.widget.Button;
 
 /**
- * A simple {@link Fragment} subclass.
- * Use the {} factory method to
- * create an instance of this fragment.
+ * Creates the initial screen of the app, with buttons to login and register
  */
 public class LoginRegisterFragment extends Fragment implements LoginDialogFragment.DialogListener{
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -29,21 +27,13 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     *
-     */
-//    public static LoginRegisterFragment newInstance(String param1, String param2) {
-//        LoginRegisterFragment fragment = new LoginRegisterFragment();
-//        Bundle args = new Bundle();
-//        args.putString(ARG_PARAM1, param1);
-//        args.putString(ARG_PARAM2, param2);
-//        fragment.setArguments(args);
-//        return fragment;
-//    }
 
+
+    /**
+     * Creates a new database object
+     * @param savedInstanceState If the fragment is being re-created from
+     * a previous saved state, this is the state.
+     */
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -54,6 +44,18 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
 //        }
     }
 
+    /**
+     * Inflates the layout
+     * @param inflater The LayoutInflater object that can be used to inflate
+     * any views in the fragment,
+     * @param container If non-null, this is the parent view that the fragment's
+     * UI should be attached to.  The fragment should not add the view itself,
+     * but this can be used to generate the LayoutParams of the view.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed
+     * from a previous saved state as given here.
+     *
+     * @return
+     */
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -61,6 +63,12 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
         return inflater.inflate(R.layout.fragment_login_register, container, false);
     }
 
+    /**
+     * Implements listeners for the login and register buttons in the UI
+     * @param view The View returned by {@link #onCreateView(LayoutInflater, ViewGroup, Bundle)}.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed
+     * from a previous saved state as given here.
+     */
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
@@ -87,6 +95,11 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
         });
     }
 
+    /**
+     * Called by the login dialog fragment. Calls the login method for the user database.
+     * @param email
+     * @param password
+     */
     @Override
     public void login(String email, String password) {
         userDatabase.login(email, password, (successful, error) -> {
@@ -101,6 +114,12 @@ public class LoginRegisterFragment extends Fragment implements LoginDialogFragme
         });
     }
 
+    /**
+     * Called by the register dialog fragment. Calls the register method for the user database.
+     * @param username
+     * @param email
+     * @param password
+     */
     @Override
     public void register(String username, String email, String password) {
         userDatabase.register(username, email, password, (successful, error) -> {

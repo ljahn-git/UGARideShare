@@ -12,12 +12,18 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
+/**
+ * Class to help display ride requests
+ */
 public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecyclerAdapter.RequestHolder>
 {
     private final Context context;
     private final List<RidesDatabase> requestList;
     private final RequestRecyclerAdapter.OnEditClickListener listener;
 
+    /**
+     * Interface to implement ride updating
+     */
     public interface OnEditClickListener {
         void onEditClick(String rideId, boolean isOffer, String start, String end, String date, String time);
     }
@@ -29,6 +35,9 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
     }
 
 
+    /**
+     * Class to hold the values of a ride request and its card
+     */
     public static class RequestHolder extends RecyclerView.ViewHolder {
         public TextView value1;
         public TextView value2;
@@ -39,6 +48,10 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
         public Button deleteButton;
         public Button acceptButton;
 
+        /**
+         * Public constructor for a ride request holder
+         * @param itemView
+         */
         public RequestHolder(View itemView) {
             super(itemView);
             value1 = itemView.findViewById(R.id.requestValue1);
@@ -52,6 +65,14 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
         }
     }
 
+    /**
+     * Inflates the layout of a ride request card
+     * @param parent The ViewGroup into which the new View will be added after it is bound to
+     *               an adapter position.
+     * @param viewType The view type of the new View.
+     *
+     * @return
+     */
     @NonNull
     @Override
     public RequestHolder onCreateViewHolder(ViewGroup parent, int viewType) {
@@ -59,6 +80,12 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
         return new RequestHolder(view);
     }
 
+    /**
+     * Sets the text fields of the cards and adds listeners to each button
+     * @param holder The ViewHolder which should be updated to represent the contents of the
+     *        item at the given position in the data set.
+     * @param position The position of the item within the adapter's data set.
+     */
     @Override
     public void onBindViewHolder(@NonNull RequestHolder holder, int position) {
         if (requestList == null || position >= requestList.size()) return;
@@ -136,6 +163,10 @@ public class RequestRecyclerAdapter extends RecyclerView.Adapter<RequestRecycler
 
     }
 
+    /**
+     * Returns the total number of requests displayed
+     * @return
+     */
     @Override
     public int getItemCount() {
         return requestList != null ? requestList.size() : 0;

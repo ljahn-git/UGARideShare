@@ -21,6 +21,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
+/**
+ * Class to control the rides database
+ */
 public class RidesDatabase {
 
     public static final String COLLECTION_NAME = "rides";
@@ -53,6 +56,10 @@ public class RidesDatabase {
     private String currentStatus;
     private String userAccepted;
 
+    /**
+     * Interface to ensure implementation of onSuccess and onError
+     * @param <T>
+     */
     public interface Callback<T> {
         void onSuccess(T result);
 
@@ -160,6 +167,10 @@ public class RidesDatabase {
         this.userAccepted = userAccepted;
     }
 
+    /**
+     * Maps data via a hash map
+     * @return
+     */
     private Map<String, Object> toMap() {
         Map<String, Object> data = new HashMap<>();
         data.put(USER_POSTED, userPosted);
@@ -175,18 +186,47 @@ public class RidesDatabase {
         return data;
     }
 
+    /**
+     * Adds a ride offer to the database
+     * @param pickupLocation
+     * @param dropoffLocation
+     * @param rideDate
+     * @param rideTime
+     * @param cost
+     * @param callback
+     */
     public void postRideOffer(String pickupLocation, String dropoffLocation,
                               String rideDate, String rideTime, double cost,
                               Callback<Void> callback) {
         createRide(true, pickupLocation, dropoffLocation, rideDate, rideTime, cost, callback);
     }
 
+    /**
+     * Adds a ride request to the database
+     * @param pickupLocation
+     * @param dropoffLocation
+     * @param rideDate
+     * @param rideTime
+     * @param cost
+     * @param callback
+     */
     public void postRideRequest(String pickupLocation, String dropoffLocation,
                                 String rideDate, String rideTime, double cost,
                                 Callback<Void> callback) {
         createRide(false, pickupLocation, dropoffLocation, rideDate, rideTime, cost, callback);
     }
 
+    /**
+     * Updates a ride in the database
+     * @param rideId
+     * @param isOffer
+     * @param pickupLocation
+     * @param dropoffLocation
+     * @param rideDate
+     * @param rideTime
+     * @param cost
+     * @param callback
+     */
     public void updateRide(String rideId, boolean isOffer, String pickupLocation,
                            String dropoffLocation, String rideDate, String rideTime,
                            double cost, Callback<Void> callback) {
@@ -248,6 +288,16 @@ public class RidesDatabase {
         });
     }
 
+    /**
+     * Creates a ride in the database
+     * @param isOffer
+     * @param pickupLocation
+     * @param dropoffLocation
+     * @param rideDate
+     * @param rideTime
+     * @param cost
+     * @param callback
+     */
     private void createRide(boolean isOffer, String pickupLocation, String dropoffLocation,
                             String rideDate, String rideTime, double cost, Callback<Void> callback) {
         String userId = getCurrentUserId();
@@ -295,6 +345,11 @@ public class RidesDatabase {
         loadRides(false, callback);
     }
 
+    /**
+     * Loads rides from the database
+     * @param isOffer
+     * @param callback
+     */
     private void loadRides(boolean isOffer, Callback<List<RidesDatabase>> callback) {
         if (getCurrentUserId() == null) {
             callback.onError(new IllegalStateException("Sign in to view rides."));
@@ -344,6 +399,13 @@ public class RidesDatabase {
         updateRideStatus(rideId, STATUS_COMPLETED, isOffer, callback);
     }
 
+    /**
+     * Updates the ride status of a ride in the database
+     * @param rideId
+     * @param newStatus
+     * @param isOffer
+     * @param callback
+     */
     private void updateRideStatus(String rideId, String newStatus, boolean isOffer,
                                   Callback<Void> callback) {
         String userId = getCurrentUserId();
@@ -413,6 +475,12 @@ public class RidesDatabase {
         deleteRide(rideId, false, callback);
     }
 
+    /**
+     * Deletes a ride in the database
+     * @param rideId
+     * @param isOffer
+     * @param callback
+     */
     private void deleteRide(String rideId, boolean isOffer, Callback<Void> callback) {
         String userId = getCurrentUserId();
         if (userId == null) {
@@ -457,6 +525,10 @@ public class RidesDatabase {
         });
     }
 
+    /**
+     * Returns the current user ID
+     * @return
+     */
     private static String getCurrentUserId() {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         return currentUser == null ? null : currentUser.getUid();

@@ -9,6 +9,9 @@ import com.google.firebase.database.ServerValue;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Class to control the user database
+ */
 public final class UserDatabase {
 
     public static final String COLLECTION_NAME = "users";
@@ -19,21 +22,36 @@ public final class UserDatabase {
     private final DatabaseReference database;
     private final FirebaseAuth auth;
 
+    /**
+     * Interface for use with database calls
+     * @param <T>
+     */
     public interface Callback<T> {
         void onSuccess(T result);
 
         void onError(Exception exception);
     }
 
+    /**
+     * Interface for ensuring implementation of onComplete method for authorization
+     */
     public interface AuthCallback {
         void onComplete(boolean successful, Exception error);
     }
 
+    /**
+     * Public constructor for user database
+     */
     public UserDatabase() {
         database = FirebaseDatabase.getInstance().getReference(COLLECTION_NAME);
         auth = FirebaseAuth.getInstance();
     }
 
+    /**
+     * Returnss database user reference based on userId
+     * @param userId
+     * @return
+     */
     private DatabaseReference user(String userId) {
         if (userId == null || userId.trim().isEmpty()) {
             throw new IllegalArgumentException("User ID is required.");
@@ -41,6 +59,13 @@ public final class UserDatabase {
         return database.child(userId);
     }
 
+    /**
+     * Database call to register a user
+     * @param username
+     * @param email
+     * @param password
+     * @param callback
+     */
     public void register(String username, String email, String password, AuthCallback callback) {
         String cleanUsername = username == null ? "" : username.trim();
         String cleanEmail = email == null ? "" : email.trim();
@@ -81,6 +106,12 @@ public final class UserDatabase {
                 .addOnFailureListener(error -> callback.onComplete(false, error));
     }
 
+    /**
+     * Database call to login a registered user
+     * @param email
+     * @param password
+     * @param callback
+     */
     public void login(String email, String password, AuthCallback callback) {
         String cleanEmail = email == null ? "" : email.trim();
         if (cleanEmail.isEmpty() || password == null || password.isEmpty()) {
@@ -101,18 +132,40 @@ public final class UserDatabase {
                 .addOnFailureListener(error -> callback.onComplete(false, error));
     }
 
+    /**
+     * Logs out the user
+     */
     public void logout() {
         auth.signOut();
     }
 
+    /**
+     * Add credits to a user's account
+     * @param userId
+     * @param amount
+     * @param callback
+     */
     public void addCredits(String userId, double amount, Callback<Void> callback) {
         changeCredits(userId, amount, true, callback);
     }
 
+    /**
+     * Subtract credits from a user's account
+     * @param userId
+     * @param amount
+     * @param callback
+     */
     public void subtractCredits(String userId, double amount, Callback<Void> callback) {
         changeCredits(userId, amount, false, callback);
     }
 
+    /**
+     * Change the amount of credits in a user's account
+     * @param userId
+     * @param amount
+     * @param add
+     * @param callback
+     */
     private void changeCredits(String userId, double amount, boolean add,
                                Callback<Void> callback) {
         if (userId == null || userId.trim().isEmpty()) {

@@ -15,7 +15,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 
-
+/**
+ * Class to implement a pop-up dialog for registering users
+ */
 public class RegisterDialogFragment extends DialogFragment {
 
     // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
@@ -33,30 +35,15 @@ public class RegisterDialogFragment extends DialogFragment {
 //        void login(String username, String password);
 //    }
 
+
     /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
+     * Inflates the layout of the dialog and sets the dialog's title, negative/positive buttons,
+     * and retrieves its text fields.
+     * @param savedInstanceState The last saved instance state of the Fragment,
+     * or null if this is a freshly created Fragment.
      *
-     * @return A new instance of fragment LoginDialogFragment.
+     * @return
      */
-//    public static LoginDialogFragment newInstance(String param1, String param2) {
-//        LoginDialogFragment fragment = new LoginDialogFragment();
-//        Bundle args = new Bundle();
-//        args.putString(ARG_PARAM1, param1);
-//        args.putString(ARG_PARAM2, param2);
-//        fragment.setArguments(args);
-//        return fragment;
-//    }
-
-//    @Override
-//    public void onCreate(Bundle savedInstanceState) {
-//        super.onCreate(savedInstanceState);
-//        if (getArguments() != null) {
-//            mParam1 = getArguments().getString(ARG_PARAM1);
-//            mParam2 = getArguments().getString(ARG_PARAM2);
-//        }
-//    }
-
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -79,6 +66,9 @@ public class RegisterDialogFragment extends DialogFragment {
         return builder.create();
     }
 
+    /**
+     * Registers a user when the "ok" button is clicked
+     */
     private class ButtonClickListener implements DialogInterface.OnClickListener {
         @Override
         public void onClick(DialogInterface dialog, int which) {
@@ -91,6 +81,10 @@ public class RegisterDialogFragment extends DialogFragment {
         }
     }
 
+    /**
+     * Sets a LoginRegisterFragment as its host fragment
+     * @param hostFragment
+     */
     public void setHostFragment(LoginRegisterFragment hostFragment) {
         this.hostFragment = hostFragment;
     }

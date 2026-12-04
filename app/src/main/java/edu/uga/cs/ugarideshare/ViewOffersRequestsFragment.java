@@ -16,6 +16,7 @@ import com.google.android.material.tabs.TabLayoutMediator;
 
 /**
  * A simple {@link Fragment} subclass.
+ * Holds the tabs for the UI
  */
 public class ViewOffersRequestsFragment extends Fragment {
 
@@ -30,30 +31,25 @@ public class ViewOffersRequestsFragment extends Fragment {
         // Required empty public constructor
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @return A new instance of fragment ViewOffersRequestsFragment.
-     */
-//    public static ViewOffersRequestsFragment newInstance(String param1, String param2) {
-//        ViewOffersRequestsFragment fragment = new ViewOffersRequestsFragment();
-//        Bundle args = new Bundle();
-//        args.putString(ARG_PARAM1, param1);
-//        args.putString(ARG_PARAM2, param2);
-//        fragment.setArguments(args);
-//        return fragment;
-//    }
+
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-//        if (getArguments() != null) {
-//            mParam1 = getArguments().getString(ARG_PARAM1);
-//            mParam2 = getArguments().getString(ARG_PARAM2);
-//        }
     }
 
+    /**
+     * Inflates the layout of the fragment
+     * @param inflater The LayoutInflater object that can be used to inflate
+     * any views in the fragment,
+     * @param container If non-null, this is the parent view that the fragment's
+     * UI should be attached to.  The fragment should not add the view itself,
+     * but this can be used to generate the LayoutParams of the view.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed
+     * from a previous saved state as given here.
+     *
+     * @return
+     */
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
@@ -61,6 +57,12 @@ public class ViewOffersRequestsFragment extends Fragment {
         return inflater.inflate(R.layout.fragment_view_offers_requests, container, false);
     }
 
+    /**
+     * Sets up the tab layout
+     * @param view The View returned by {@link #onCreateView(LayoutInflater, ViewGroup, Bundle)}.
+     * @param savedInstanceState If non-null, this fragment is being re-constructed
+     * from a previous saved state as given here.
+     */
     @Override
     public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
         tabLayout = view.findViewById(R.id.tab_layout);
@@ -74,30 +76,35 @@ public class ViewOffersRequestsFragment extends Fragment {
         }).attach();
     }
 
+    /**
+     * Class to define the ViewPagerAdapter for use with the tabs
+     */
     public class ViewPagerAdapter extends FragmentStateAdapter {
+        /**
+         * Constructor for the ViewPagerAdapter
+         * @param fragment
+         */
         public ViewPagerAdapter(@NonNull Fragment fragment) {
             super(fragment);
         }
 
+        /**
+         * Returns a ListOffersRequestsFragment with either offers or requests
+         * @param position
+         * @return
+         */
         @NonNull
         @Override
         public Fragment createFragment(int position) {
-            //Bundle bundle = new Bundle();
-//            switch (position) {
-//                case 0:
-//
-//                    return myFragment;
-//                case 1:
-//                    return myFragment;
-//            }
-//            return new LoginRegisterFragment();
-//            bundle.putInt("offers", position);
-//            ListOffersRequestsFragment myFragment = new ListOffersRequestsFragment();
-//            myFragment.setArguments(bundle);
+
 
             return ListOffersRequestsFragment.newInstance(position);
         }
 
+        /**
+         * Returns the number of tabs (2)
+         * @return
+         */
         @Override
         public int getItemCount() {
             return 2;
