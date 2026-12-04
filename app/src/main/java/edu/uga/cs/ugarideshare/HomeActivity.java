@@ -20,6 +20,9 @@ import androidx.fragment.app.FragmentManager;
 
 import com.google.android.material.navigation.NavigationView;
 
+/**
+ * An {@link Activity} that displays rides and handles logout.
+ */
 public class HomeActivity extends AppCompatActivity {
 
     UserDatabase userDatabase;
@@ -28,6 +31,13 @@ public class HomeActivity extends AppCompatActivity {
     private NavigationView navigationView;
     private ActionBarDrawerToggle drawerToggle;
 
+    /**
+     * Initializes sidebar, navigation, and layout.
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     */
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -60,6 +70,11 @@ public class HomeActivity extends AppCompatActivity {
         );
     }
 
+    /**
+     * Replaces current fragment based on selected sidebar item.
+     *
+     * @param menuItem
+     */
     public void selectDrawerItem(MenuItem menuItem) {
         Fragment fragment = null;
 
@@ -84,22 +99,45 @@ public class HomeActivity extends AppCompatActivity {
         drawerLayout.closeDrawers();
     }
 
+    /**
+     * Creates sidebar and drawer.
+     *
+     * @return configured drawer
+     */
     private ActionBarDrawerToggle setupDrawerToggle() {
         return new ActionBarDrawerToggle(this, drawerLayout, toolbar, R.string.drawer_open, R.string.drawer_close);
     }
 
+    /**
+     * Synchronizes drawer with state.
+     *
+     * @param savedInstanceState If the activity is being re-initialized after
+     *     previously being shut down then this Bundle contains the data it most
+     *     recently supplied in {@link #onSaveInstanceState}.  <b><i>Note: Otherwise it is null.</i></b>
+     */
     @Override
     protected void onPostCreate(Bundle savedInstanceState) {
         super.onPostCreate(savedInstanceState);
         drawerToggle.syncState();
     }
 
+    /**
+     * Updates drawer after configuration change.
+     *
+     * @param newConfig The new device configuration.
+     */
     @Override
     public void onConfigurationChanged(@NonNull Configuration newConfig) {
         super.onConfigurationChanged(newConfig);
         drawerToggle.onConfigurationChanged(newConfig);
     }
 
+    /**
+     * Handles sidebar selections.
+     *
+     * @param item The menu item that was selected.
+     * @return true if the selection was handled
+     */
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (drawerToggle.onOptionsItemSelected(item)) {

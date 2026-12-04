@@ -13,16 +13,28 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
+/**
+ * An {@link Adapter} that places accepted rides data into {@link RecyclerView} cards and handles them.
+ */
 public class AcceptedRideRecyclerAdapter extends RecyclerView.Adapter<AcceptedRideRecyclerAdapter.AcceptedRideHolder>
 {
     private final Context context;
     private final List<RidesDatabase> acceptedRideList;
 
+    /**
+     * Creates an adapter for accepted rides.
+     *
+     * @param context Android context
+     * @param acceptedRideList accepted rides data
+     */
     public AcceptedRideRecyclerAdapter(Context context, List<RidesDatabase> acceptedRideList) {
         this.context = context;
         this.acceptedRideList= acceptedRideList;
     }
 
+    /**
+     * Holds the views for an accepted ride.
+     */
     public static class AcceptedRideHolder extends RecyclerView.ViewHolder {
         public TextView value1;
         public TextView value2;
@@ -31,6 +43,11 @@ public class AcceptedRideRecyclerAdapter extends RecyclerView.Adapter<AcceptedRi
         public Button confirmButton;
         public Button denyButton;
 
+        /**
+         * Creates a view holder.
+         *
+         * @param itemView the card view
+         */
         public AcceptedRideHolder(View itemView) {
             super(itemView);
             value1 = itemView.findViewById(R.id.offerValue1);
@@ -42,6 +59,14 @@ public class AcceptedRideRecyclerAdapter extends RecyclerView.Adapter<AcceptedRi
         }
     }
 
+    /**
+     * Creates and inflates a card view holder.
+     *
+     * @param parent The ViewGroup into which the new View will be added after it is bound to
+     *               an adapter position.
+     * @param viewType The view type of the new View.
+     * @return new accepted ride view holder
+     */
     @NonNull
     @Override
     public AcceptedRideHolder onCreateViewHolder(ViewGroup parent, int viewType) {
@@ -49,6 +74,13 @@ public class AcceptedRideRecyclerAdapter extends RecyclerView.Adapter<AcceptedRi
         return new AcceptedRideHolder(view);
     }
 
+    /**
+     * Displays an accepted ride.
+     *
+     * @param holder The ViewHolder which should be updated to represent the contents of the
+     *        item at the given position in the data set.
+     * @param position The position of the item within the adapter's data set.
+     */
     @Override
     public void onBindViewHolder(@NonNull AcceptedRideHolder holder, int position) {
         if (acceptedRideList == null || position >= acceptedRideList.size()) return;
@@ -115,6 +147,11 @@ public class AcceptedRideRecyclerAdapter extends RecyclerView.Adapter<AcceptedRi
 
     }
 
+    /**
+     * Gets the number of accepted rides.
+     *
+     * @return number of accepted rides
+     */
     @Override
     public int getItemCount() {
         return acceptedRideList != null ? acceptedRideList.size() : 0;

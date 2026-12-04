@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A simple {@link Fragment} subclass.
+ * A {@link Fragment} that displays the user's accepted or posted rides.
  */
 public class ListAcceptedRidesFragment extends Fragment {
 
@@ -27,6 +27,9 @@ public class ListAcceptedRidesFragment extends Fragment {
     private AcceptedRideRecyclerAdapter recyclerAdapter;
     private List<RidesDatabase> acceptedRidesList;
 
+    /**
+     * Creates an empty accepted rides fragment.
+     */
     public ListAcceptedRidesFragment() {
         // Required empty public constructor
     }
@@ -58,6 +61,9 @@ public class ListAcceptedRidesFragment extends Fragment {
         loadAcceptedRides();
     }
 
+    /**
+     * Loads user's accepted rides.
+     */
     public void loadAcceptedRides() {
         FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
         if (currentUser == null) return;
@@ -88,6 +94,12 @@ public class ListAcceptedRidesFragment extends Fragment {
         });
     }
 
+    /**
+     * Loads user's accepted requests.
+     *
+     * @param currentUserId current user's identifier
+     * @param ridesDb database wrapper to load requests
+     */
     private void loadAcceptedRequests(String currentUserId, RidesDatabase ridesDb) {
         ridesDb.loadRequests(new RidesDatabase.Callback<List<RidesDatabase>>() {
             @Override

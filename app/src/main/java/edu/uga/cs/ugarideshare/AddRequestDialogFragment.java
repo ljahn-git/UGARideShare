@@ -16,7 +16,7 @@ import android.view.ViewGroup;
 import android.widget.EditText;
 
 /**
- * A simple {@link DialogFragment} subclass.
+ * A {@link DialogFragment} for creating a new ride request.
  */
 public class AddRequestDialogFragment extends DialogFragment {
 
@@ -25,7 +25,15 @@ public class AddRequestDialogFragment extends DialogFragment {
     private EditText startingPointView;
     private EditText endingPointView;
     private EditText dateView;
+    private EditText timeView;
 
+    /**
+     * Creates the dialog.
+     *
+     * @param savedInstanceState The last saved instance state of the Fragment,
+     * or null if this is a freshly created Fragment.
+     * @return the created ride request dialog
+     */
     @NonNull
     @Override
     public Dialog onCreateDialog (Bundle savedInstanceState) {
@@ -35,6 +43,7 @@ public class AddRequestDialogFragment extends DialogFragment {
         startingPointView = layout.findViewById(R.id.editText1);
         endingPointView = layout.findViewById(R.id.editText2);
         dateView = layout.findViewById(R.id.editText3);
+        timeView = layout.findViewById(R.id.editText4);
 
         AlertDialog.Builder builder = new AlertDialog.Builder(getActivity());
         builder.setView(layout);
@@ -48,19 +57,36 @@ public class AddRequestDialogFragment extends DialogFragment {
         return builder.create();
     }
 
+    /**
+     * Handles the submission of the request.
+     */
     private class ButtonClickListener implements DialogInterface.OnClickListener {
+        /**
+         * Saves the ride request information.
+         *
+         * @param dialog the dialog that received the click
+         * @param which the button that was clicked (ex.
+         *              {@link DialogInterface#BUTTON_POSITIVE}) or the position
+         *              of the item clicked
+         */
         @Override
         public void onClick(DialogInterface dialog, int which) {
             String startingPoint = startingPointView.getText().toString();
             String endingPoint = endingPointView.getText().toString();
             String date = dateView.getText().toString();
+            String time = timeView.getText().toString();
 
-            hostFragment.saveNewRideRequest(startingPoint, endingPoint, date);
+            hostFragment.saveNewRideRequest(startingPoint, endingPoint, date, time);
 
             dismiss();
         }
     }
 
+    /**
+     * Sets the fragment that owns this dialog.
+     *
+     * @param hostFragment fragment saving the ride request
+     */
     public void setHostFragment(ListOffersRequestsFragment hostFragment) {
         this.hostFragment = hostFragment;
     }

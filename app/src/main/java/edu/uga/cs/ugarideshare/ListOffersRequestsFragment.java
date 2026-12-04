@@ -18,9 +18,7 @@ import android.widget.Toast;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
 /**
- * A simple {@link Fragment} subclass.
- * Use the {@link ListOffersRequestsFragment#newInstance} factory method to
- * create an instance of this fragment.
+ * A {@link Fragment} that displays a list of offers or requests, and creates and edits them.
  */
 public class ListOffersRequestsFragment extends Fragment {
 
@@ -34,15 +32,18 @@ public class ListOffersRequestsFragment extends Fragment {
 
     private int offers = 1;
 
+    /**
+     * Creates an empty fragment.
+     */
     public ListOffersRequestsFragment() {
         // Required empty public constructor
     }
 
     /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
+     * Creates a fragment for offers or requests.
      *
-     * @return A new instance of fragment ListOffersRequestsFragment.
+     * @param offers 0 for offers, otherwise requests
+     * @return created fragment
      */
     public static ListOffersRequestsFragment newInstance(int offers) {
         ListOffersRequestsFragment fragment = new ListOffersRequestsFragment();
@@ -133,6 +134,9 @@ public class ListOffersRequestsFragment extends Fragment {
         loadRidesData();
     }
 
+    /**
+     * Loads created rides.
+     */
     public void loadRidesData() {
         RidesDatabase ridesDb = new RidesDatabase();
         if (offers == 0) {
@@ -180,9 +184,17 @@ public class ListOffersRequestsFragment extends Fragment {
         }
     }
 
-    public void saveNewRideOffer(String startingPoint, String endingPoint, String date) {
+    /**
+     * Saves new ride offer and refreshes list.
+     *
+     * @param startingPoint initial location
+     * @param endingPoint destination
+     * @param date ride date
+     * @param time ride time
+     */
+    public void saveNewRideOffer(String startingPoint, String endingPoint, String date, String time) {
         RidesDatabase ridesDb = new RidesDatabase();
-        ridesDb.postRideOffer(startingPoint, endingPoint, date, "12:00 PM", 0.0, new RidesDatabase.Callback<Void>() {
+        ridesDb.postRideOffer(startingPoint, endingPoint, date, time, 0.0, new RidesDatabase.Callback<Void>() {
             @Override
             public void onSuccess(Void result) {
                 if (isAdded()) {
@@ -200,9 +212,17 @@ public class ListOffersRequestsFragment extends Fragment {
         });
     }
 
-    public void saveNewRideRequest(String startingPoint, String endingPoint, String date) {
+    /**
+     * Saves new ride request and refreshes list.
+     *
+     * @param startingPoint initial location
+     * @param endingPoint destination
+     * @param date ride date
+     * @param time ride time
+     */
+    public void saveNewRideRequest(String startingPoint, String endingPoint, String date, String time) {
         RidesDatabase ridesDb = new RidesDatabase();
-        ridesDb.postRideRequest(startingPoint, endingPoint, date, "12:00 PM", 0.0, new RidesDatabase.Callback<Void>() {
+        ridesDb.postRideRequest(startingPoint, endingPoint, date, time, 0.0, new RidesDatabase.Callback<Void>() {
             @Override
             public void onSuccess(Void result) {
                 if (isAdded()) {

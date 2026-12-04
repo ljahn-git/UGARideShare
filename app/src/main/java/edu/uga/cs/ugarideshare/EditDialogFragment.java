@@ -14,7 +14,9 @@ import android.view.View;
 import android.widget.EditText;
 import android.widget.Toast;
 
-
+/**
+ * A {@link DialogFragment} for editing a ride offer or request.
+ */
 public class EditDialogFragment extends DialogFragment {
 
     String startF;
@@ -29,6 +31,17 @@ public class EditDialogFragment extends DialogFragment {
 
     private ListOffersRequestsFragment hostFragment;
 
+    /**
+     * Creates the dialog.
+     *
+     * @param rideId ride database identifier
+     * @param isOffer whether the ride is an offer or not
+     * @param start initial location
+     * @param end destination
+     * @param date ride date
+     * @param time ride time
+     * @return fragment with ride details
+     */
     public static EditDialogFragment newInstance(String rideId, boolean isOffer, String start, String end, String date, String time) {
         EditDialogFragment fragment = new EditDialogFragment();
         Bundle args = new Bundle();
@@ -42,6 +55,13 @@ public class EditDialogFragment extends DialogFragment {
         return fragment;
     }
 
+    /**
+     * Creates the dialog with existing values.
+     *
+     * @param savedInstanceState The last saved instance state of the Fragment,
+     * or null if this is a freshly created Fragment.
+     * @return the created edit dialog
+     */
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -75,7 +95,18 @@ public class EditDialogFragment extends DialogFragment {
         return builder.create();
     }
 
+    /**
+     * Handles the submission of updated ride details.
+     */
     private class ButtonClickListener implements DialogInterface.OnClickListener {
+        /**
+         * Saves updated ride details.
+         *
+         * @param dialog the dialog that received the click
+         * @param which the button that was clicked (ex.
+         *              {@link DialogInterface#BUTTON_POSITIVE}) or the position
+         *              of the item clicked
+         */
         @Override
         public void onClick(DialogInterface dialog, int which) {
             String start = startField.getText().toString();
@@ -88,6 +119,14 @@ public class EditDialogFragment extends DialogFragment {
         }
     }
 
+    /**
+     * Updated database with new details.
+     *
+     * @param start initial location
+     * @param end destination
+     * @param date ride date
+     * @param time ride time
+     */
     public void editRide(String start, String end, String date, String time) {
         String rideId = getArguments() != null ? getArguments().getString("rideId") : null;
         boolean isOffer = getArguments() != null && getArguments().getBoolean("isOffer", true);
@@ -114,6 +153,11 @@ public class EditDialogFragment extends DialogFragment {
         }
     }
 
+    /**
+     * Sets the fragment that owns this dialog.
+     *
+     * @param hostFragment fragment saving updated ride details
+     */
     public void setHostFragment(ListOffersRequestsFragment hostFragment) {
         this.hostFragment = hostFragment;
     }

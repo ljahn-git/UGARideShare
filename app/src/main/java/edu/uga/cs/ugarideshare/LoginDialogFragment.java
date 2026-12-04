@@ -15,7 +15,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
 
-
+/**
+ * A {@link DialogFragment} for login authentication.
+ */
 public class LoginDialogFragment extends DialogFragment {
 
     private EditText emailField;
@@ -23,17 +25,20 @@ public class LoginDialogFragment extends DialogFragment {
 
     private LoginRegisterFragment hostFragment;
 
+    /**
+     * Interface for authentication callback methods.
+     */
     public interface DialogListener {
         void login(String username, String password);
         void register(String username, String email, String password);
     }
 
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @return A new instance of fragment LoginDialogFragment.
-     */
+//    /**
+//     * Use this factory method to create a new instance of
+//     * this fragment using the provided parameters.
+//     *
+//     * @return A new instance of fragment LoginDialogFragment.
+//     */
 //    public static LoginDialogFragment newInstance(String param1, String param2) {
 //        LoginDialogFragment fragment = new LoginDialogFragment();
 //        Bundle args = new Bundle();
@@ -52,6 +57,13 @@ public class LoginDialogFragment extends DialogFragment {
 //        }
 //    }
 
+    /**
+     * Creates login dialog.
+     *
+     * @param savedInstanceState The last saved instance state of the Fragment,
+     * or null if this is a freshly created Fragment.
+     * @return created login dialog
+     */
     @NonNull
     @Override
     public Dialog onCreateDialog(Bundle savedInstanceState) {
@@ -72,6 +84,9 @@ public class LoginDialogFragment extends DialogFragment {
         return builder.create();
     }
 
+    /**
+     * Handles login form submission.
+     */
     private class ButtonClickListener implements DialogInterface.OnClickListener {
         @Override
         public void onClick(DialogInterface dialog, int which) {
@@ -83,6 +98,11 @@ public class LoginDialogFragment extends DialogFragment {
         }
     }
 
+    /**
+     * Sets the fragment that owns this dialog.
+     *
+     * @param hostFragment login and registration fragment
+     */
     public void setHostFragment(LoginRegisterFragment hostFragment) {
         this.hostFragment = hostFragment;
     }
